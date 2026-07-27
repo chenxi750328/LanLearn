@@ -1,7 +1,7 @@
 # 发音评测（pronunciation）— 设计
 
 **日期：** 2026-07-27  
-**状态：** 待批准（H-SPEC）  
+**状态：** 设计已批准（H-SPEC，2026-07-27）  
 **依据：** `docs/superpowers/specs/2026-07-24-english-learning-design.md` §5.3 / §5.5 / §6；入口计划 `plans/2026-07-24-pronunciation.md`  
 **修订：** 2026-07-27 — 承诺 Q-PERF 平均 ≤2s；成功标准改为与托福 MVP 同级三证（禁止只写 pytest）
 
