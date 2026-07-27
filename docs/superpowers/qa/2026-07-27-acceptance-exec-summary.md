@@ -1,14 +1,14 @@
-# 验收执行摘要（给 H-AC-2）
+# 验收执行摘要（刷新 · 含代理自评）
 
-**完备度主件：** [`acceptance-completeness-matrix.md`](./acceptance-completeness-matrix.md)（**轴 F × 轴 Q**）  
-**代理结论：** PASS-with-BLOCK  
-**时间：** 2026-07-27
+**主件：** [`acceptance-completeness-matrix.md`](./acceptance-completeness-matrix.md)  
+**刷新：** 2026-07-27
 
-| 轴 | 结果 |
-|----|------|
-| F 功能（OR/FT/SR/AR） | PASS |
-| Q DFX 已承诺（可靠/本机可用/可服务/Win Web） | PASS |
-| Q 未承诺（性能/安全/扩展/观测等） | 已 BLOCK，不算漏测 |
-| GAP | G-L3-FLASH / G-L3-TXT（可选补） |
+| 项 | 代理自评 |
+|----|----------|
+| 结论 | **PASS-with-GAP**（建议可签字） |
+| 轴 F | 32 条落点：31 PASS + 1 BLOCK；5 处浅覆盖已列 GAP |
+| 轴 Q | 承诺 7/7 PASS；未承诺 5 BLOCK |
+| 一票否决 | 无 |
+| 主动暴露 | G-ARCH-AUTO / G-WORD-VALID / G-HTTP-EMPTY / G-L3-FLASH / G-L3-TXT / G-SVC-CONTRACT |
 
-**请回复：** `完备度通过` / `验收通过` 或 `打回：F-…` / `打回：Q-…` / `打回：G-…`
+**请回复：** `完备度通过` 或 `打回：G-…` / `打回：AC-F-…`
