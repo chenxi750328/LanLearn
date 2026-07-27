@@ -15,6 +15,18 @@ class Settings(BaseSettings):
         default="http://127.0.0.1:11434",
         validation_alias="OLLAMA_HOST",
     )
+    ollama_speech_model: str = Field(
+        default="llama3.2",
+        validation_alias="OLLAMA_SPEECH_MODEL",
+    )
+    speech_timeout_sec: float = Field(
+        default=2.0,
+        validation_alias="SPEECH_TIMEOUT_SEC",
+    )
+    speech_fake: bool = Field(
+        default=False,
+        validation_alias="ES_SPEECH_FAKE",
+    )
     bind_host: str = Field(default="127.0.0.1", validation_alias="ES_BIND")
 
 

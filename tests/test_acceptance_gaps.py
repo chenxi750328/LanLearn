@@ -44,9 +44,31 @@ def test_empty_lexicon_create_plan_http_400(data_dir, monkeypatch):
 
 def test_error_body_contract_on_speech_503(data_dir, monkeypatch):
     monkeypatch.setenv("ES_DATA_DIR", str(data_dir))
+    monkeypatch.setenv("ES_SPEECH_FAKE", "1")
     get_settings.cache_clear()
+    from es_app.adapters.fake_ollama import FakeOllama
+    from es_app.lexicon.store import LexiconStore
+    from es_app.speech.router import get_speech_service
+    from es_app.speech.service import SpeechService
+
     with TestClient(create_app()) as client:
-        resp = client.post("/speech/evaluate", json={"word_id": 1})
+        app = client.app
+
+        def override():
+            return SpeechService(
+                app.state.conn,
+                LexiconStore(app.state.conn),
+                FakeOllama(healthy=False),
+                timeout_sec=2.0,
+            )
+
+        app.dependency_overrides[get_speech_service] = override
+        words = client.get("/lexicon/words").json()
+        resp = client.post(
+            "/speech/evaluate",
+            data={"word_id": str(words[0]["id"])},
+            files={"audio": ("t.webm", b"abc", "audio/webm")},
+        )
         assert resp.status_code == 503
         body = resp.json()
         assert set(body.keys()) >= {"code", "message", "details"}

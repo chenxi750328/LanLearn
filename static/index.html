@@ -36,6 +36,14 @@
         <p class="word-text" id="study-word"></p>
         <div id="study-options" class="options"></div>
         <p id="study-feedback" class="feedback hidden"></p>
+        <div class="speech-box controls">
+          <label>
+            测发音（上传音频）
+            <input type="file" id="speech-audio-file" accept="audio/*,.webm,.wav,.ogg">
+          </label>
+          <button type="button" id="btn-speech-evaluate" disabled>提交发音评测</button>
+          <p id="speech-result" class="feedback hidden"></p>
+        </div>
       </div>
     </section>
 

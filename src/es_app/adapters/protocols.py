@@ -1,4 +1,8 @@
+from __future__ import annotations
+
 from typing import Protocol
+
+from es_app.speech.models import PronunciationScore
 
 
 class OcrPort(Protocol):
@@ -11,6 +15,8 @@ class VisionOcrPort(Protocol):
 
 class OllamaPort(Protocol):
     def health_check(self) -> bool: ...
+
+    def evaluate_pronunciation(self, word: str, audio_bytes: bytes) -> PronunciationScore: ...
 
 
 class NoopVisionOcr:

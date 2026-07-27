@@ -9,6 +9,7 @@ class ProgressSummary(BaseModel):
     study_correct: int
     exam_sessions: int
     weak_word_ids: list[int]
+    speech_attempts: int = 0
 
 
 class ProgressService:
@@ -48,6 +49,10 @@ class ProgressService:
             "SELECT COUNT(*) AS n FROM exam_sessions"
         ).fetchone()["n"]
 
+        speech_attempts = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM progress_events WHERE kind = 'speech'"
+        ).fetchone()["n"]
+
         weak_word_ids = sorted(
             wrong_counts,
             key=lambda word_id: (-wrong_counts[word_id], word_id),
@@ -58,4 +63,5 @@ class ProgressService:
             study_correct=study_correct,
             exam_sessions=exam_sessions,
             weak_word_ids=weak_word_ids,
+            speech_attempts=speech_attempts,
         )

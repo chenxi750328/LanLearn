@@ -104,6 +104,45 @@
       });
     }
     $("study-area").classList.remove("hidden");
+    $("btn-speech-evaluate").disabled = false;
+  }
+
+  async function evaluateSpeech() {
+    const card = state.studySession?.cards?.[state.cardIndex];
+    if (!card) {
+      showToast("请先开始背词", true);
+      return;
+    }
+    const input = $("speech-audio-file");
+    const file = input.files?.[0];
+    if (!file) {
+      showToast("请选择音频文件", true);
+      return;
+    }
+    const form = new FormData();
+    form.append("word_id", String(card.word_id));
+    form.append("audio", file);
+    try {
+      const res = await fetch(API + "/speech/evaluate", { method: "POST", body: form });
+      const body = await res.json().catch(() => ({}));
+      const box = $("speech-result");
+      box.classList.remove("hidden");
+      if (!res.ok) {
+        box.textContent = body.message || `评测失败 ${res.status}`;
+        box.classList.add("wrong");
+        box.classList.remove("correct");
+        showToast(body.message || "发音评测不可用", true);
+        return;
+      }
+      const pct = Math.round(100 * body.score);
+      box.textContent = `得分 ${pct}% · ${body.feedback}`;
+      box.classList.add("correct");
+      box.classList.remove("wrong");
+      showToast("发音评测完成");
+      refreshProgress();
+    } catch (e) {
+      showToast(e.message || String(e), true);
+    }
   }
 
   async function submitStudyAnswer(card, answer, btn) {
@@ -234,6 +273,7 @@
     box.innerHTML = [
       `<strong>背词</strong>：已答 ${data.study_answered} 题，正确 ${data.study_correct}（${rate}%）`,
       `<strong>模考</strong>：${data.exam_sessions} 次`,
+      `<strong>发音</strong>：${data.speech_attempts ?? 0} 次`,
       data.weak_word_ids.length
         ? `<strong>薄弱词</strong>：${data.weak_word_ids.slice(0, 8).join(", ")}`
         : "<strong>薄弱词</strong>：暂无",
@@ -334,6 +374,7 @@
   $("btn-import-upload").addEventListener("click", uploadImportFile);
   $("btn-import-image").addEventListener("click", uploadImportImage);
   $("btn-import-confirm").addEventListener("click", confirmImport);
+  $("btn-speech-evaluate").addEventListener("click", evaluateSpeech);
 
   refreshProgress();
 })();

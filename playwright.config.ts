@@ -31,6 +31,8 @@ export default defineConfig({
       PYTHONPATH: path.resolve("src"),
       ES_DATA_DIR: dataDir,
       ES_BIND: "127.0.0.1",
+      ES_SPEECH_FAKE: "1",
+      SPEECH_TIMEOUT_SEC: "2",
     },
   },
 });

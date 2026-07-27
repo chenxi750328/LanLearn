@@ -115,14 +115,23 @@ test("S-10: OCR empty degradation (no white screen)", async ({ page }) => {
   await expect(page.locator("#toast")).toBeVisible({ timeout: 10_000 });
 });
 
-test("S-11 S-12: speech 503; no unexpected 5xx on UI load", async ({
+test("S-11 S-12: invalid speech 4xx; no unexpected 5xx on UI load", async ({
   page,
   request,
 }) => {
   const speech = await request.post("/speech/evaluate", {
+    multipart: {
+      word_id: "1",
+      audio: {
+        name: "empty.webm",
+        mimeType: "audio/webm",
+        buffer: Buffer.from(""),
+      },
+    },
     failOnStatusCode: false,
   });
-  expect(speech.status()).toBe(503);
+  expect(speech.status()).toBeGreaterThanOrEqual(400);
+  expect(speech.status()).toBeLessThan(500);
 
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(String(err)));
@@ -135,4 +144,17 @@ test("S-11 S-12: speech 503; no unexpected 5xx on UI load", async ({
   await page.getByRole("button", { name: "创建托福计划" }).click();
   await expect(page.locator("#plan-info")).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("S-SPEECH: upload fixture audio and get score", async ({ page }) => {
+  await page.goto("/ui/");
+  await page.getByRole("button", { name: "创建托福计划" }).click();
+  await expect(page.locator("#plan-info")).toBeVisible();
+  await page.getByRole("button", { name: "开始今日背词" }).click();
+  await expect(page.locator("#study-area")).toBeVisible();
+  const audio = path.resolve("tests/fixtures/speech_sample.webm");
+  await page.locator("#speech-audio-file").setInputFiles(audio);
+  await page.getByRole("button", { name: "提交发音评测" }).click();
+  await expect(page.locator("#speech-result")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#speech-result")).toContainText(/得分|评测/);
 });

@@ -28,6 +28,8 @@ class LexiconStore:
 
     def get_by_id(self, word_id: int) -> Word:
         row = self._conn.execute("SELECT * FROM words WHERE id = ?", (word_id,)).fetchone()
+        if row is None:
+            raise KeyError(word_id)
         return self._row_to_word(row)
 
     def get_by_word(self, word: str) -> Word | None:

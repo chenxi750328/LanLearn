@@ -5,14 +5,16 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from es_app.adapters.fake_ocr import FakeOcr
+from es_app.adapters.fake_ollama import FakeOllama
+from es_app.adapters.ollama_client import OllamaClient
+from es_app.adapters.tesseract_ocr import TesseractOcr, tesseract_available
 from es_app.config import get_settings
 from es_app.db import get_connection, init_db
 from es_app.errors import register_exception_handlers
 from es_app.exam.router import get_exam_service
 from es_app.exam.router import router as exam_router
 from es_app.exam.service import ExamService
-from es_app.adapters.fake_ocr import FakeOcr
-from es_app.adapters.tesseract_ocr import TesseractOcr, tesseract_available
 from es_app.ingest.router import get_ingest_service
 from es_app.ingest.router import router as ingest_router
 from es_app.ingest.service import IngestService
@@ -27,7 +29,9 @@ from es_app.plans.service import PlanService
 from es_app.progress.router import get_progress_service
 from es_app.progress.router import router as progress_router
 from es_app.progress.service import ProgressService
+from es_app.speech.router import get_speech_service
 from es_app.speech.router import router as speech_router
+from es_app.speech.service import SpeechService
 from es_app.study.router import get_study_service
 from es_app.study.router import router as study_router
 from es_app.study.service import StudyService
@@ -50,6 +54,21 @@ def create_app() -> FastAPI:
     exam_service = ExamService(conn, lexicon_store, plan_service)
     progress_service = ProgressService(conn)
 
+    if settings.speech_fake:
+        ollama = FakeOllama(healthy=True)
+    else:
+        ollama = OllamaClient(
+            settings.ollama_host,
+            settings.ollama_speech_model,
+            timeout_sec=settings.speech_timeout_sec,
+        )
+    speech_service = SpeechService(
+        conn,
+        lexicon_store,
+        ollama,
+        timeout_sec=settings.speech_timeout_sec,
+    )
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.conn = conn
@@ -65,6 +84,7 @@ def create_app() -> FastAPI:
     app.dependency_overrides[get_study_service] = lambda: study_service
     app.dependency_overrides[get_exam_service] = lambda: exam_service
     app.dependency_overrides[get_progress_service] = lambda: progress_service
+    app.dependency_overrides[get_speech_service] = lambda: speech_service
 
     app.include_router(plans_router)
     app.include_router(lexicon_router)

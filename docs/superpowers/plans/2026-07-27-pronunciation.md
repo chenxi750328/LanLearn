@@ -183,6 +183,7 @@ git commit -m "test: enforce speech evaluate mean latency <= 2s and timeout"
 
 ---
 
+### Task 3: Real Ollama adapter (best-effort JSON)
 
 **Files:**
 - Create: `src/es_app/adapters/ollama_client.py`
