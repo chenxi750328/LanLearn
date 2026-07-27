@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class WordCandidate(BaseModel):
-    word: str
+    word: str = Field(min_length=1)
     phonetic: str | None = None
     audio: str | None = None
     definitions: list[str] = Field(default_factory=list)

@@ -27,9 +27,12 @@
 
     <section class="panel" id="study-panel">
       <h2>2. 背词</h2>
-      <button type="button" id="btn-start-study" disabled>开始今日背词</button>
+      <div class="controls">
+        <button type="button" id="btn-start-study" disabled>开始今日背词</button>
+        <button type="button" id="btn-start-flashcard" disabled>开始闪卡背词</button>
+      </div>
       <div id="study-area" class="hidden">
-        <p class="word-prompt">请选择释义：</p>
+        <p class="word-prompt" id="study-prompt">请选择释义：</p>
         <p class="word-text" id="study-word"></p>
         <div id="study-options" class="options"></div>
         <p id="study-feedback" class="feedback hidden"></p>

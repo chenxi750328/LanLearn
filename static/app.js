@@ -45,6 +45,7 @@
     box.innerHTML =
       `<strong>计划 #${plan.id}</strong> · ${plan.exam_type} · 每日 ${plan.daily_quota} 词 · 共 ${plan.days.length} 天`;
     $("btn-start-study").disabled = false;
+    $("btn-start-flashcard").disabled = false;
     $("btn-start-exam").disabled = false;
   }
 
@@ -71,20 +72,37 @@
       return;
     }
     const card = session.cards[state.cardIndex];
+    const isFlash = session.mode === "flashcard";
+    $("study-prompt").textContent = isFlash
+      ? "闪卡：先看单词，再点「显示释义」确认"
+      : "请选择释义：";
     $("study-word").textContent = card.word;
     const opts = $("study-options");
     opts.innerHTML = "";
     $("study-feedback").classList.add("hidden");
 
-    const choices = card.options || [card.correct_definition];
-    choices.forEach((opt) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-btn";
-      btn.textContent = opt;
-      btn.addEventListener("click", () => submitStudyAnswer(card, opt, btn));
-      opts.appendChild(btn);
-    });
+    if (isFlash) {
+      const reveal = document.createElement("button");
+      reveal.type = "button";
+      reveal.className = "option-btn";
+      reveal.id = "btn-flash-reveal";
+      reveal.textContent = "显示释义并确认";
+      reveal.addEventListener("click", () => {
+        reveal.textContent = card.correct_definition;
+        submitStudyAnswer(card, card.correct_definition, reveal);
+      });
+      opts.appendChild(reveal);
+    } else {
+      const choices = card.options || [card.correct_definition];
+      choices.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => submitStudyAnswer(card, opt, btn));
+        opts.appendChild(btn);
+      });
+    }
     $("study-area").classList.remove("hidden");
   }
 
@@ -113,16 +131,21 @@
     }
   }
 
-  async function startStudy() {
+  async function startStudy(mode) {
     if (!state.planId) return;
+    const studyMode = mode === "flashcard" ? "flashcard" : "mcq";
     try {
       state.studySession = await api("/study/sessions", {
         method: "POST",
-        body: JSON.stringify({ plan_id: state.planId, day_index: 0, mode: "mcq" }),
+        body: JSON.stringify({
+          plan_id: state.planId,
+          day_index: 0,
+          mode: studyMode,
+        }),
       });
       state.cardIndex = 0;
       renderStudyCard();
-      showToast("背词已开始");
+      showToast(studyMode === "flashcard" ? "闪卡已开始" : "背词已开始");
     } catch (e) {
       showToast(e.message, true);
     }
@@ -303,7 +326,8 @@
   }
 
   $("btn-create-plan").addEventListener("click", createPlan);
-  $("btn-start-study").addEventListener("click", startStudy);
+  $("btn-start-study").addEventListener("click", () => startStudy("mcq"));
+  $("btn-start-flashcard").addEventListener("click", () => startStudy("flashcard"));
   $("btn-start-exam").addEventListener("click", startExam);
   $("exam-form").addEventListener("submit", submitExam);
   $("btn-refresh-progress").addEventListener("click", refreshProgress);

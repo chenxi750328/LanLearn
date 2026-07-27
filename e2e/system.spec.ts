@@ -69,6 +69,33 @@ test("S-09: CSV upload preview + confirm", async ({ page }) => {
   await expect(page.locator("#toast")).toContainText("已入库", { timeout: 10_000 });
 });
 
+test("S-09b: TXT upload preview + confirm", async ({ page }) => {
+  await page.goto("/ui/");
+  const txt = path.resolve("tests/fixtures/words_sample.txt");
+  await page.locator("#import-file").setInputFiles(txt);
+  await page.getByRole("button", { name: "上传预览" }).click();
+  await expect(page.locator("#import-preview")).toContainText("候选");
+  await expect(page.locator("#import-preview")).toContainText("diligent");
+  await expect(page.locator("#btn-import-confirm")).toBeEnabled();
+  await page.getByRole("button", { name: "确认入库" }).click();
+  await expect(page.locator("#toast")).toContainText("已入库", { timeout: 10_000 });
+});
+
+test("S-05b: flashcard study path", async ({ page }) => {
+  await page.goto("/ui/");
+  await page.getByRole("button", { name: "创建托福计划" }).click();
+  await expect(page.locator("#plan-info")).toBeVisible();
+  await expect(page.locator("#btn-start-flashcard")).toBeEnabled();
+
+  await page.getByRole("button", { name: "开始闪卡背词" }).click();
+  await expect(page.locator("#study-area")).toBeVisible();
+  await expect(page.locator("#study-prompt")).toContainText("闪卡");
+  await expect(page.locator("#study-word")).not.toBeEmpty();
+  await page.locator("#btn-flash-reveal").click();
+  await expect(page.locator("#study-feedback")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#study-feedback")).toContainText(/正确|正确答案/);
+});
+
 test("S-10: OCR empty degradation (no white screen)", async ({ page }) => {
   await page.goto("/ui/");
   const dir = mkdtempSync(path.join(os.tmpdir(), "es-ocr-"));
