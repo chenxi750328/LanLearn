@@ -10,4 +10,8 @@
 - 华为客户端 UI、云托管 API、多用户账号
 - 完整托福听说读写套题
 
-**下一步：** 单独开 `superpowers:writing-plans` 会话，产出带 Task 复选框的实现计划 → `/plan-eng-review` → 自 `master` 切 `feat/pronunciation` 执行。
+**设计（待批）：** [`docs/superpowers/specs/2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md)
+
+**实现计划：** [`docs/superpowers/plans/2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)
+
+**下一步：** 人审批准设计 → `/plan-eng-review`（可选）→ 自 `master` 切 `feat/pronunciation` 按计划 Task 0–7 执行。
