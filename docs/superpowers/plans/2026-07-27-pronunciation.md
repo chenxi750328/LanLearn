@@ -234,16 +234,21 @@ git commit -m "feat: add speech evaluate UI and Playwright coverage"
 
 ---
 
-### Task 6: Acceptance matrix + gates
+### Task 6: Acceptance matrix + full gates (not pytest-only)
 
 **Files:**
-- Create/Update: `docs/superpowers/qa/acceptance-compleunciation-matrix.md` → prefer `…/acceptance-pronunciation-matrix.md`
-- Update: plan stub pointer in `docs/superpowers/plans/2026-07-24-pronunciation.md`
-- Run: `pytest -q` and `npm run test:e2e`
+- Create: `docs/superpowers/qa/acceptance-pronunciation-matrix.md`（轴 F + Q-REL + **Q-PERF**；其余 DFX BLOCK）
+- Update: `docs/superpowers/plans/2026-07-24-pronunciation.md` pointer
+- Run **both**:
 
-- [ ] Dual-axis matrix: F + Q-REL; BLOCK Q-PERF/SEC/…
-- [ ] Full green
-- [ ] Commit docs
+```powershell
+$env:PYTHONPATH = "$PWD\src"; pytest -q
+npm run test:e2e
+```
+
+- [ ] Matrix lists Q-PERF mean≤2s with evidence pointer to `test_speech_perf.py`
+- [ ] **Do not** mark CLEAR if only pytest green
+- [ ] Commit docs + evidence summary
 
 ---
 
@@ -262,10 +267,12 @@ git commit -m "feat: add speech evaluate UI and Playwright coverage"
 | Goal / stub→real API | T1–T2 |
 | OllamaPort + Fake | T1 |
 | 503 fail-closed | T2 |
+| **Q-PERF mean ≤2s + timeout** | **T2b** |
 | progress speech | T2 / T4 |
 | Web record/upload | T5 |
-| Tests dual-axis | T6 |
+| Tests dual-axis + e2e | T5–T6 |
 | No Windows Ollama install | Global + T3 |
+| **No pytest-only done claim** | Global + T6 |
 
 ## Out of scope (explicit)
 
