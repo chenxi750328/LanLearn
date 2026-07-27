@@ -10,8 +10,9 @@
 - 华为客户端 UI、云托管 API、多用户账号
 - 完整托福听说读写套题
 
-**设计（待批）：** [`docs/superpowers/specs/2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md)
+**设计（待批）：** [`docs/superpowers/specs/2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md) → **已批 2026-07-27**
 
-**实现计划：** [`docs/superpowers/plans/2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)
+**实现计划：** [`docs/superpowers/plans/2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)  
+**状态：** A2 ENG CLEARED；**待 H-SPEC-2「计划批准」**（批准前不验收、不合入）
 
-**下一步：** 人审批准设计 → `/plan-eng-review`（可选）→ 自 `master` 切 `feat/pronunciation` 按计划 Task 0–7 执行。
+**下一步：** 人回「计划批准」→ 对已有 `feat/pronunciation` 补 A8→A14（计划为准回改）→ 再 H-AC。

@@ -1,48 +1,71 @@
 # Pronunciation Evaluation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:subagent-driven-development` (recommended) or `superpowers:executing-plans` **only after** A2 eng-review CLEAR **and** human **H-SPEC-2 计划批准**. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace `POST /speech/evaluate` 503 stub with Ollama-backed pronunciation scoring (Fake for tests), persist `progress_events` kind=`speech`, and add minimal Web record→upload UI—without breaking the TOEFL main path when Ollama is down.
+**Goal:** Replace `POST /speech/evaluate` 503 stub with Ollama-backed pronunciation scoring (Fake for tests), persist `progress_events` kind=`speech`, and add minimal Web upload UI—without breaking the TOEFL main path when Ollama is down; enforce mean server latency ≤ 2s (Fake automated).
 
-**Architecture:** Extend `OllamaPort` with `evaluate_pronunciation(word, audio_bytes) -> PronunciationResult`. `SpeechService` loads the word, calls the port, writes progress, returns score/feedback. Real HTTP client lives in `adapters/ollama_client.py`; tests inject `FakeOllama`. UI uses `MediaRecorder` (Chromium) → multipart upload.
+**Architecture:** Extend `OllamaPort` with `evaluate_pronunciation(word, audio_bytes) -> PronunciationScore`. `SpeechService` loads the word, enforces `SPEECH_TIMEOUT_SEC`, calls the port, writes progress, returns `PronunciationResult` (adds `word_id`). Real HTTP client in `adapters/ollama_client.py`; tests inject `FakeOllama`. UI: fixture/file upload primary (e2e-stable); optional mic later.
 
-**Tech Stack:** FastAPI, existing SQLite `progress_events`, httpx (or stdlib urllib) for Ollama, static Web UI, pytest + Playwright.
+**Tech Stack:** FastAPI, SQLite `progress_events`, stdlib `urllib` (or httpx) for Ollama, static Web UI, pytest + Playwright.
 
-**Design:** `docs/superpowers/specs/2026-07-27-pronunciation-design.md`（须 H-SPEC 批准后再编码）
+**Design (H-SPEC-1 已批):** `docs/superpowers/specs/2026-07-27-pronunciation-design.md`  
+**本计划状态：** 待 **A2 eng-review** + **H-SPEC-2 计划批准** 后方可继续合入/验收门禁。
+
+## Process order（纠正）
+
+```text
+H-SPEC-1 设计批准
+  → A1 写本计划（本文件）
+  → A2 /plan-eng-review → ENG CLEARED
+  → H-SPEC-2 计划/OpenSpec 批准
+  → A4 feat 枝实现（TDD）→ A8/A9/A10/A12
+  → H-AC 完备度/验收
+  → A14 合入 → H-ARCH 归档
+```
+
+**禁止：** 设计一批完就写码；实现完就直接要人「验收通过」。
+
+### Retrospective（流程债）
+
+2026-07-27 曾在 **未完成 A2 / H-SPEC-2** 时于 `feat/pronunciation` 落地实现。  
+**处理：** 本文件补齐并完成 eng-review；人批计划后，**不推倒重来**，对已有枝补跑 A8→A14；计划与代码不一致处以**计划为准**回改代码。
 
 ## Global Constraints
 
 - Only connect existing WSL Ollama via `OLLAMA_HOST`; never install a second Windows Ollama.
-- Domain packages must not import concrete HTTP/OCR clients (Adapter discipline).
+- Domain packages must not import concrete HTTP clients (Adapter discipline).
 - On Ollama failure **or timeout**: HTTP 503 + ErrorBody; study/exam must keep working.
 - Error body always includes `code`, `message`, `details`.
-- Chromium MediaRecorder webm is the supported MVP audio format.
-- **Q-PERF committed:** server-side `/speech/evaluate` **mean latency ≤ 2.0s** over ≥5 samples (Fake path automated). `SPEECH_TIMEOUT_SEC` default **2**; single call exceeding budget → 503.
-- **Completion gate = MVP-grade:** `pytest` **and** `npm run test:e2e` **and** dual-axis acceptance matrix. **Forbidden:** claim done on pytest-only.
+- Chromium webm + file upload is the supported MVP audio path (mic optional, not e2e-critical).
+- **Q-PERF committed:** server-side `/speech/evaluate` **mean latency ≤ 2.0s** over ≥5 Fake samples. `SPEECH_TIMEOUT_SEC` default **2**; overrun → 503 `speech_timeout`.
+- **Completion gate:** `pytest` **and** `npm run test:e2e` **and** dual-axis matrix. **Forbidden:** pytest-only「完成」.
+- MVP Ollama path may score from prompt + audio **size** metadata if model cannot ingest raw audio bytes; document in UI as「启发式评测」 until multimodal upgrade（见 Review 决议）.
+
+## Quality gates（本特性必做，对齐 MVP §A）
+
+| # | 阶段 | 判据 |
+|---|------|------|
+| A1 | 本计划 | 本文件 + OpenSpec `openspec/changes/pronunciation/` |
+| A2 | `/plan-eng-review` | 文末 `## GSTACK REVIEW REPORT` + ENG CLEARED |
+| H-SPEC-2 | 人批计划 | 「计划批准」 |
+| A4–A7 | feat 实现+TDD+任务审 | `feat/pronunciation` |
+| A8 | 全枝 code review | 书面 Verdict |
+| A9 | pytest + 起服 + Playwright | 同回合证据 |
+| A10 | Playwright + `/qa` | 报告可复跑 |
+| A12 | `/review` 最终 diff | 测完再审 |
+| H-AC-1/2 | 双轴矩阵 + 摘要 | 人「完备度/验收通过」 |
+| A14–A15 | ship / finishing | 合入选项由人选定 |
+| H-ARCH | archive | 「允许归档」 |
 
 ---
 
-### Task 0: OpenSpec change + branch
+### Task 0: OpenSpec change + branch（A4 起点，须在 H-SPEC-2 之后）
 
 **Files:**
-- Create: `openspec/changes/pronunciation/proposal.md`, `tasks.md`, `specs/learning/spec.md` (delta)
+- Create: `openspec/changes/pronunciation/proposal.md`, `tasks.md`, `specs/learning/spec.md`（**MODIFIED** Speech evaluation）
 - Branch: `feat/pronunciation` from `master`
 
-- [ ] **Step 1: Create branch**
-
-```bash
-git checkout master
-git checkout -b feat/pronunciation
-```
-
-- [ ] **Step 2: Add OpenSpec change** (minimal ADDED requirement + scenarios: success Fake path; 503 when unhealthy; progress event written)
-
-- [ ] **Step 3: Commit**
-
-```bash
-git add openspec/changes/pronunciation
-git commit -m "docs: propose OpenSpec change for pronunciation evaluation"
-```
+- [ ] **Step 1–3:** 建枝、写 OpenSpec、单独 commit（若枝已存在则核对 delta 与设计一致）
 
 ---
 
@@ -51,213 +74,74 @@ git commit -m "docs: propose OpenSpec change for pronunciation evaluation"
 **Files:**
 - Modify: `src/es_app/adapters/protocols.py`
 - Create: `src/es_app/adapters/fake_ollama.py`
-- Create: `src/es_app/speech/models.py` (Pydantic `PronunciationResult`)
-- Test: `tests/test_fake_ollama_speech.py`
+- Create: `src/es_app/speech/models.py` — `PronunciationScore`（adapter）+ `PronunciationResult`（API）
+- Test: `tests/test_speech.py`（或 `test_fake_ollama_speech.py`）
 
 **Interfaces:**
-- Produces: `PronunciationResult(score: float, feedback: str, model: str)`
-- Produces: `OllamaPort.evaluate_pronunciation(self, word: str, audio_bytes: bytes) -> PronunciationResult`
-- Produces: `OllamaPort.health_check(self) -> bool` (keep)
-- Produces: `FakeOllama(healthy: bool = True, score: float = 0.85)`
+- `OllamaPort.evaluate_pronunciation(...) -> PronunciationScore`
+- `FakeOllama(healthy=True, score=0.85, delay_sec=0.0)`
 
-- [ ] **Step 1: Write failing test**
-
-```python
-from es_app.adapters.fake_ollama import FakeOllama
-
-def test_fake_ollama_scores_when_healthy():
-    fake = FakeOllama(healthy=True, score=0.9)
-    assert fake.health_check() is True
-    r = fake.evaluate_pronunciation("abandon", b"fake-audio")
-    assert r.score == 0.9
-    assert r.feedback
-    assert 0.0 <= r.score <= 1.0
-
-def test_fake_ollama_raises_when_unhealthy():
-    fake = FakeOllama(healthy=False)
-    assert fake.health_check() is False
-    import pytest
-    from es_app.errors import AppError
-    with pytest.raises(AppError) as ei:
-        fake.evaluate_pronunciation("abandon", b"x")
-    assert ei.value.status_code == 503
-    assert ei.value.code == "ollama_unavailable"
-```
-
-- [ ] **Step 2: Run test — expect FAIL** (module missing)
-
-`pytest tests/test_fake_ollama_speech.py -v`
-
-- [ ] **Step 3: Implement protocol + Fake + PronunciationResult**
-
-- [ ] **Step 4: Run test — expect PASS**
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add src/es_app/adapters/protocols.py src/es_app/adapters/fake_ollama.py src/es_app/speech/models.py tests/test_fake_ollama_speech.py
-git commit -m "feat: add FakeOllama pronunciation port for speech evaluation"
-```
+- [ ] TDD RED→GREEN→commit
 
 ---
 
-### Task 2: SpeechService + wire router (Fake by default in tests)
+### Task 2: SpeechService + router
 
-**Files:**
-- Create: `src/es_app/speech/service.py`
-- Modify: `src/es_app/speech/router.py`
-- Modify: `src/es_app/main.py` (inject Fake or real client; dependency override pattern like other modules)
-- Test: `tests/test_speech_api.py`
+**Files:** `speech/service.py`, `speech/router.py`, `main.py`  
+**Test:** multipart 200 / 400 / 503 + progress `kind=speech`
 
-**Interfaces:**
-- Consumes: `LexiconStore.get_by_id`, `OllamaPort`, sqlite conn for progress insert
-- Produces: `SpeechService.evaluate(word_id: int, audio_bytes: bytes) -> PronunciationResult`
-- Router: `POST /speech/evaluate` multipart fields `word_id`, `audio`
-
-- [ ] **Step 1: Failing API tests**
-
-```python
-def test_speech_evaluate_200_with_fake(data_dir, monkeypatch):
-    # create_app with FakeOllama healthy; seed words; POST multipart
-    # assert 200, score in body, progress_events kind=speech count += 1
-
-def test_speech_evaluate_503_when_unhealthy(data_dir, monkeypatch):
-    # FakeOllama(healthy=False); assert 503 + code/message/details
-
-def test_speech_evaluate_400_without_audio(data_dir, monkeypatch):
-    # missing file -> 400 invalid_speech_request
-```
-
-- [ ] **Step 2: Implement service + router + main wiring**
-
-Progress insert (same table as study):
-
-```sql
-INSERT INTO progress_events(kind, word_id, payload_json, created_at)
-VALUES ('speech', ?, ?, ?)
-```
-
-Payload: `{"score": ..., "feedback": ..., "model": ...}`
-
-- [ ] **Step 3: pytest PASS for `tests/test_speech_api.py`**
-
-- [ ] **Step 4: Commit**
-
-```bash
-git commit -m "feat: implement speech evaluate API with progress events"
-```
+- [ ] TDD → commit
 
 ---
 
-### Task 2b: Q-PERF average ≤ 2s + timeout
+### Task 2b: Q-PERF ≤2s + timeout
 
-**Files:**
-- Modify: `src/es_app/config.py` — `speech_timeout_sec: float = 2.0` (`SPEECH_TIMEOUT_SEC`)
-- Modify: `src/es_app/speech/service.py` / ollama client — enforce timeout
-- Test: `tests/test_speech_perf.py`
+**Files:** `config.py` `SPEECH_TIMEOUT_SEC`; service timeout; `tests/test_speech.py` mean≤2s + delay→`speech_timeout`
 
-- [ ] **Step 1: Failing perf test**
-
-```python
-import statistics
-import time
-
-def test_speech_evaluate_mean_latency_under_2s(client_with_fake_speech):
-    samples = []
-    for _ in range(5):
-        t0 = time.perf_counter()
-        # POST /speech/evaluate with tiny fixture bytes
-        r = client_with_fake_speech.post(...)
-        assert r.status_code == 200
-        samples.append(time.perf_counter() - t0)
-    assert statistics.mean(samples) <= 2.0
-```
-
-- [ ] **Step 2: Timeout test** — Fake/mock that sleeps >2s → 503
-
-- [ ] **Step 3: Implement timeout budget + PASS tests + commit**
-
-```bash
-git commit -m "test: enforce speech evaluate mean latency <= 2s and timeout"
-```
+- [ ] TDD → commit
 
 ---
 
-### Task 3: Real Ollama adapter (best-effort JSON)
+### Task 3: OllamaClient
 
-**Files:**
-- Create: `src/es_app/adapters/ollama_client.py`
-- Modify: `src/es_app/config.py` — add `ollama_speech_model: str` env `OLLAMA_SPEECH_MODEL` default `llama3.2`
-- Modify: `src/es_app/main.py` — if `ES_SPEECH_FAKE=1` or health fails at call-time, behavior already 503; prefer construct `OllamaClient(settings)` for runtime
-- Test: `tests/test_ollama_client_parse.py` (unit-test response JSON parsing with httpx mock / fake transport — no live Ollama required)
+**Files:** `adapters/ollama_client.py`; parse JSON unit tests（无 live）
 
-**Interfaces:**
-- `OllamaClient.evaluate_pronunciation`: POST `{host}/api/generate` with prompt asking for JSON `{"score":0-1,"feedback":"..."}`; on network/parse/health failure raise `AppError(..., 503, code=ollama_unavailable)`
-
-- [ ] **Step 1–4: TDD parse + error mapping; commit**
-
-```bash
-git commit -m "feat: add OllamaClient adapter for pronunciation scoring"
-```
+- [ ] TDD → commit  
+- [ ] 文档注明：MVP 启发式（音频字节长度进 prompt）；真多模态另开变更
 
 ---
 
-### Task 4: Progress summary optional speech count (minimal)
+### Task 4: `speech_attempts` on progress summary
 
-**Files:**
-- Modify: `src/es_app/progress/service.py` — add `speech_attempts: int = 0` to `ProgressSummary`
-- Modify: `static/app.js` progress render to show 发音次数 if present
-- Test: extend `tests/test_progress.py`
-
-- [ ] Implement + commit
-
-```bash
-git commit -m "feat: include speech_attempts in progress summary"
-```
+- [ ] TDD → commit
 
 ---
 
-### Task 5: Web UI record + upload
+### Task 5: Web UI file upload + Playwright
 
-**Files:**
-- Modify: `static/index.html` — under study area: buttons「开始录音」「停止并评测」, `#speech-result`
-- Modify: `static/app.js` — MediaRecorder → FormData `word_id` + `audio` → POST `/speech/evaluate`; show score/feedback; on 503 toast only
-- Test: `e2e/system.spec.ts` — with `ES_SPEECH_FAKE=1` in playwright webServer env: after plan+study card visible, if UI allows upload of fixture audio file as fallback (file input `#speech-audio-file`) prefer **fixture upload** for stable e2e (avoid flaky mic permissions)
+**Primary:** `#speech-audio-file` + fixture `tests/fixtures/speech_sample.webm`  
+**Optional:** MediaRecorder（非 e2e 硬依赖）  
+**Env:** Playwright `ES_SPEECH_FAKE=1`
 
-**Recommended UI for e2e stability:** primary path = file input `tests/fixtures/speech_sample.webm` (commit a tiny silent/minimal webm) + optional mic button.
-
-- [ ] Add fixture + Playwright test `S-SPEECH: upload audio → score or 503 handled`
-- [ ] Ensure existing e2e still green with Fake healthy in e2e env
-
-```bash
-git commit -m "feat: add speech evaluate UI and Playwright coverage"
-```
+- [ ] e2e `S-SPEECH` + 主路径不回归 → commit
 
 ---
 
-### Task 6: Acceptance matrix + full gates (not pytest-only)
+### Task 6: Dual-axis matrix + A9 evidence pack
 
-**Files:**
-- Create: `docs/superpowers/qa/acceptance-pronunciation-matrix.md`（轴 F + Q-REL + **Q-PERF**；其余 DFX BLOCK）
-- Update: `docs/superpowers/plans/2026-07-24-pronunciation.md` pointer
-- Run **both**:
-
-```powershell
-$env:PYTHONPATH = "$PWD\src"; pytest -q
-npm run test:e2e
-```
-
-- [ ] Matrix lists Q-PERF mean≤2s with evidence pointer to `test_speech_perf.py`
-- [ ] **Do not** mark CLEAR if only pytest green
-- [ ] Commit docs + evidence summary
+- [ ] `docs/superpowers/qa/acceptance-pronunciation-matrix.md`（含 Q-PERF）
+- [ ] 同回合：`pytest -q` **且** `npm run test:e2e`，输出写入 `docs/superpowers/qa/`
+- [ ] **禁止**只贴 pytest
 
 ---
 
-### Task 7: Review / merge prep
+### Task 7: A8 → A10 → A12 → H-AC → A14
 
-- [ ] `git log master..HEAD --oneline`
-- [ ] Human H-SPEC on design + H-AC on pronunciation matrix
-- [ ] Merge `--no-ff` to master when approved（或 PR）
+- [ ] A8 requesting-code-review 书面结论  
+- [ ] A10 `/qa` Standard（或书面说明与 Playwright 并行证据）  
+- [ ] A12 `/review` on final diff  
+- [ ] 人审 H-AC（矩阵+一行摘要）  
+- [ ] 人选定 merge/PR 后 A14/A15  
 
 ---
 
@@ -265,16 +149,50 @@ npm run test:e2e
 
 | Design § | Task |
 |----------|------|
-| Goal / stub→real API | T1–T2 |
-| OllamaPort + Fake | T1 |
-| 503 fail-closed | T2 |
-| **Q-PERF mean ≤2s + timeout** | **T2b** |
+| API multipart + scores | T2 |
+| Fake + OllamaPort | T1 |
+| 503 / timeout | T2 / T2b |
+| Q-PERF mean≤2s | T2b |
 | progress speech | T2 / T4 |
-| Web record/upload | T5 |
-| Tests dual-axis + e2e | T5–T6 |
-| No Windows Ollama install | Global + T3 |
-| **No pytest-only done claim** | Global + T6 |
+| Web + e2e | T5 |
+| pytest+e2e+matrix | T6 |
+| No pytest-only | Global + T6–T7 |
+| No second Windows Ollama | Global + T3 |
 
-## Out of scope (explicit)
+## Out of scope（显式）
 
-Huawei UI, Vision OCR, full TOEFL speaking, Windows Ollama install, performance SLO.
+- 华为录音 UI、Vision OCR、完整托福口语套题  
+- Windows 再装 Ollama  
+- 云 ASR / 第三方付费引擎  
+- 真多模态「听音频」模型接入（本版启发式；另开变更）  
+- **不**把 Q-PERF 标成非目标（已承诺平均 ≤2s）
+
+---
+
+## GSTACK REVIEW REPORT
+
+| Review | Status | Notes |
+|--------|--------|-------|
+| Eng Review | **CLEAR**（run 1，2026-07-27） | 见下；计划已按决议改稿 |
+| Human H-SPEC-2 | **PENDING** | 请批「计划批准」 |
+
+### Findings → resolutions
+
+| # | Issue | Severity | Resolution |
+|---|-------|----------|------------|
+| 1 | 设计批准后未审计划即实现 | Critical（流程） | 补本审；H-SPEC-2 前不进入 H-AC/合入；已有代码作 provisional |
+| 2 | Out of scope 误写「performance SLO」与 Q-PERF 承诺矛盾 | High | 已删除；Q-PERF 保留为承诺 |
+| 3 | Port 返回类型计划写 Result、实现/设计为 Score | Medium | 计划统一为 `PronunciationScore` / API `PronunciationResult` |
+| 4 | Task5 以 MediaRecorder 为主，e2e 不稳 | Medium | 改为夹具上传为主，mic 可选 |
+| 5 | 缺 A8/A10/A12/H-AC 顺序 | High | 已加 Quality gates + Task 7 |
+| 6 | Ollama 未真正吞音频字节 | Medium（产品诚实） | MVP 标启发式；多模态另开；UI/设计可补一句 |
+| 7 | 真 Ollama 常难稳定 ≤2s | Accepted risk | Fake 锁平均 SLO；单次硬超时 2s→503；live 有机再测 |
+
+### Architecture / tests / perf
+
+- **Architecture:** Adapter 边界清楚；超时放 SpeechService 合理。  
+- **Tests:** 计划含 200/400/503/timeout/mean≤2s/e2e；与设计双轴一致。  
+- **Perf:** Q-PERF 已承诺；门禁可测。
+
+**VERDICT:** ENG CLEARED — ready for **H-SPEC-2 计划批准**；批准前不得宣称发音特性可验收/合入。  
+**NO UNRESOLVED DECISIONS**（#6 启发式已写入 Global Constraints）。
