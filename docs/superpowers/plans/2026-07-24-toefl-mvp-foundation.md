@@ -246,8 +246,8 @@ Invoke-WebRequest http://127.0.0.1:8000/ui/ | Select-Object StatusCode
 |------|------|----------|----------|
 | **H-SPEC-1** | A0 设计稿完成后、写大段代码前 | 产品 SPEC / design：范围、非目标、词库字段、题型 | 口头/书面「设计批准」 |
 | **H-SPEC-2** | A1 计划 + OpenSpec `proposal`/`specs` 落地后 | OpenSpec change 是否覆盖 OR；验收是否可测 | 「SPEC/计划批准」 |
-| **H-AC-1** | A2 后、实现/发版前 | **一页纸** `docs/superpowers/qa/acceptance-one-pager.md`（8 条人话场景） | 「验收用例批准」— **禁止**让人读 §D 全文或 `e2e/*.spec.ts` |
-| **H-AC-2** | 代理跑完自动测后 | **执行摘要** `…/2026-07-27-acceptance-exec-summary.md`（仅 ✅/❌ + 一行） | 「验收通过」或「打回：第 N 条」— **禁止**让人读 pytest/Playwright 日志 |
+| **H-AC-1** | A2 后、实现/发版前 | **完备度评审表** `docs/superpowers/qa/acceptance-completeness-matrix.md`（多维 M/N + GAP/BLOCK） | 「完备度通过」或「打回：维度/GAP-ID」— **禁止**让人读 §D / e2e / 用例正文评完备性 |
+| **H-AC-2** | 代理跑完自动测后 | **执行摘要**（矩阵 §0 + 可选一页纸冒烟结果） | 「验收通过」或「打回：维度/GAP-ID」— **禁止**让人读 pytest/Playwright 日志 |
 | **H-ARCH** | §J 归档前 | 是否允许 OpenSpec archive | 「允许归档」 |
 
 **默认：** 未做 H-SPEC-1/2 不得宣称「按 SPEC 做完」；未做 H-AC-1/2 不得 `/ship` 宣称产品可用。**人审材料上限：一页纸 + 一句结论**；§D / e2e / pytest 全文仅作代理附件。
