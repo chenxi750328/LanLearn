@@ -1666,9 +1666,10 @@ git commit -m "docs: add MVP verification and QA evidence"
 | Eng Review | `/plan-eng-review` | Architecture & tests (required) | **2** | CLEAR | 2026-07-27 re-review after plan refresh (§H–H4, human gates, land≠local) |
 | Design Review | `/plan-design-review` + `/design-review` | UI/UX | 1 | CLEAR | accept MVP UI 2026-07-26 |
 | DX Review | `/plan-devex-review` | Developer experience | 1 | CLEAR | start.ps1 + README |
-| Browser QA | Playwright + `/qa` | Real UI / system tests | **3** | CLEAR | re-exec 2026-07-27: Playwright 5 + `/ui` 200 |
+| Browser QA | Playwright + `/qa` | Real UI / system tests | **4** | CLEAR | 2026-07-27 GAP close: Playwright **7** + pytest **40** |
 | Diff Review | `/review` | Pre-merge code review | 1 | CLEAR | no Critical; A12-after-A10 **user agreed** 2026-07-27 |
 | Ship | `/ship` | Land gates | 2 | CLEAR | local+remote; HEAD advancing with docs |
+| **Human H-AC** | 双轴完备度 | Product acceptance | 1 | **CLEAR** | 用户 2026-07-27「通过」；H-AC-1/2 + H-ARCH 追认 |
 
 **Outside voice / Codex:** SKIPPED — no Codex CLI; not a blocker.
 
