@@ -1,114 +1,106 @@
-# LanLearn MVP — 用例完备度评审表（给人看）
+# LanLearn MVP — 验收完备度（功能 × DFX）
 
-> **你评什么：** 下表各维度的「覆盖率 + 缺口」是否可接受。  
-> **你不评什么：** 用例正文、Playwright/pytest 代码、§D 十二条原文。  
-> **签字句：** `完备度通过` / `打回：维度 {ID}`（例如 `打回：D-API`）。
+> **人评什么：** 轴 F / 轴 Q 的覆盖率与缺口是否可接受。  
+> **人不评：** 用例正文、e2e/pytest 代码、自创「怪维度」混表。  
+> **签字：** `完备度通过` 或 `打回：F-SR` / `打回：Q-REL` / `打回：G-…`
 
-**公式（与 VC `vc-test-deliverable-review` 同构）：**  
-`覆盖率 = 已绑定证据的条目 M / 分母 N`；缺口须标 **GAP**（应补）或 **BLOCK**（本版不做，须写原因）。
+**正交约定**
 
-**证据档（代理维护，人不必打开）：** pytest 34 · Playwright 5 · OpenSpec `learning`+`architecture` · 设计 §9
+| 轴 | 回答的问题 | 不是 |
+|----|------------|------|
+| **F 功能** | SPEC 分层（OR/FT/SR/AR）有没有对应测？ | 不是性能/安全等质量属性 |
+| **Q DFX** | 设计**已承诺**的质量属性有没有测或显式 BLOCK？ | 不是再拆一遍功能场景 |
+
+未在设计/计划承诺的 DFX → **BLOCK（算覆盖）**，禁止假装「没写就不算漏」。
 
 ---
 
-## 0. 总览（先看这一格）
+## 0. 总览
 
 | 项 | 值 |
 |----|-----|
-| 评审对象 | 托福 MVP（设计已批准 2026-07-27） |
-| 代理完备度结论 | **PASS-with-BLOCK**（非目标已 BLOCK；有 2 项 L3 浅覆盖 GAP，不挡主闭环） |
-| 一票否决（见 §V） | 无触发 |
-| 请你裁定 | 接受 BLOCK/GAP → 回「完备度通过」；否则打回维度 ID |
+| 功能轴 F | **PASS**（承诺功能均有证据或 BLOCK） |
+| DFX 轴 Q | **PASS-with-BLOCK**（承诺项：可靠/本机可用/可服务；其余 BLOCK） |
+| 代理结论 | **PASS-with-BLOCK** |
+| 一票否决 | 无（见 §V） |
 
 ---
 
-## 1. 多维完备度（主表）
+## 轴 F — 功能追溯（OR / FT / SR / AR）
 
-| ID | 维度 | 分母 N 怎么定 | N | M | 覆盖率 | 缺口摘要 | 代理裁定 |
-|----|------|---------------|---|---|--------|----------|----------|
-| D-OR | 成功标准追溯 | 设计 §9 共 5 条 | 5 | 5 | 100% | 无 | PASS |
-| D-SPEC | OpenSpec 场景 | `architecture`+`learning` 场景合计 | 13 | 13 | 100% | 无（契约/单元/集成有绑定） | PASS |
-| D-API | 稳定 API 正向 | 设计 §3.3 端点（含 confirm） | 10 | 10 | 100% | 无 | PASS |
-| D-API-F | API 失败/降级 | 空库开计划、speech 503、OCR 降级、解析部分成功 | 4 | 4 | 100% | 「空库直接开考」仅单元/服务层，无独立浏览器条 → 归入 D-DEPTH 浅覆盖 | PASS |
-| D-PATH | 路径类型 | 正常 / 失败 / 降级 / 边界 | 4 | 4 | 100% | 边界：不完整词条标 incomplete、无例句跳过 contextual | PASS |
-| D-DEPTH | 测试深度 | 单元 · 合约/集成 · 浏览器 L3 · 真机 Ollama | 4 | 3 | 75% | **BLOCK**：真机发音（并行特性未开）；**GAP**：L3 未单独点 flashcard / TXT | PASS-with-GAP |
-| D-EXAM | 题型完备 | 设计要求 ≥2 种托福词汇题型 | 2 | 2 | 100% | synonym_mcq + contextual_blank（单元+组卷）；UI 只验「能考出分」不拆题型 | PASS |
-| D-SCHEMA | 词条五字段 | word/phonetic/audio/definitions/examples | 5 | 5 | 100% | Schema+seed/incomplete 有测 | PASS |
-| D-OUT | 非目标显式 BLOCK | 设计 §1.5 / §10 + 计划 §H | 6 | 6 | 100% | 见 §3 BLOCK 表（算覆盖） | PASS |
-| D-GATE | 质量门禁可复跑 | A9 pytest · A10 Playwright · `/qa` 报告 | 3 | 3 | 100% | 证据在 `docs/superpowers/qa/*` | PASS |
+> 对应 OpenSpec / 设计成功标准 / 稳定 API。四层是**同一功能空间的粒度**，不要当成四个无关「质量维度」。
 
-**加权说明：** D-OR / D-API / D-OUT / D-GATE 为人审 P0；D-DEPTH 的 GAP 不挡「主路径可用」，除非你要求 L3 全模式覆盖。
+| ID | 层 | 分母怎么定 | N | M | % | 缺口 | 裁定 |
+|----|----|------------|---|---|---|------|------|
+| F-OR | OR 验收 | 设计 §9 成功标准 5 条 | 5 | 5 | 100% | 发音「独立验收」→ 见 Q/B-SPEECH BLOCK | PASS |
+| F-FT | FT 特性 | OpenSpec `learning`+`architecture` 需求/场景 | 13 | 13 | 100% | 无 | PASS |
+| F-SR | SR 接口 | 设计 §3.3 稳定 API（含 confirm）正向+关键失败 | 10+4 | 14 | 100% | 无 | PASS |
+| F-AR | AR 模块 | 解析/组卷/Schema/计划切片等单元职责 | ≥8 | 8+ | 100% | 以 pytest 模块测为证 | PASS |
 
----
+### F-OR 展开
 
-## 2. D-OR 展开（设计 §9 → 证据一行）
+| # | 成功标准 | 证据 | 状态 |
+|---|----------|------|------|
+| 1 | 托福计划 + 每日任务 | plans 测 + UI 建计划 | PASS |
+| 2 | 文件/图片导入确认入库 | ingest 测 + e2e CSV/OCR | PASS |
+| 3 | 背词 + ≥2 题型模考出报告 | study/exam 测 + UI | PASS |
+| 4 | 无 Ollama 主路径可用；发音可独立验收 | 主路径 e2e + speech 503；**独立发音 = BLOCK** | PASS+BLOCK |
+| 5 | OpenSpec 且 foundation 先落地 | archive 完成 | PASS |
 
-| # | 成功标准（分母） | 证据层 | 证据指针 | 状态 |
-|---|------------------|--------|----------|------|
-| 1 | 建托福计划 + 每日任务 | L2+L3 | `test_plans` · Playwright 建计划 | PASS |
-| 2 | 文件+图片导入并确认入库 | L2+L3 | `test_ingest_*` · S-09/S-10 | PASS |
-| 3 | 背词 + ≥2 题型模考出报告 | L1+L2+L3 | `test_study`/`test_exam` · UI 背词/模考 | PASS |
-| 4 | 关 Ollama 主路径可用；发音可独立验收 | L2+L3 / BLOCK | speech 503 + 主路径 e2e；**发音独立验收 = BLOCK（未做 pronunciation）** | PASS+BLOCK |
-| 5 | OpenSpec 管理且 foundation 先落地 | 文档 | archive `arch-foundation` → `toefl-vertical-slice` | PASS |
+### 功能侧浅覆盖 GAP（不挡主闭环，可打回）
 
----
-
-## 3. 显式 BLOCK（算覆盖，不算漏测）
-
-| BLOCK-ID | 范围 | 原因 | 是否挡 MVP 验收 |
-|----------|------|------|-----------------|
-| B-SPEECH | 真机 Ollama 发音打分 | 并行特性，本切片 stub 503 | 否 |
-| B-HUAWEI | 华为客户端 | 另提案 | 否 |
-| B-SRS | 间隔复习 | 设计非目标 | 否 |
-| B-CRAWL | 网页爬词 | 设计非目标 | 否 |
-| B-CLOUD | 云同步/托管部署 | 计划 §H | 否 |
-| B-LAND | `/land-and-deploy` | 无云管线对象 | 否 |
+| GAP-ID | 缺什么 | 建议 |
+|--------|--------|------|
+| G-L3-FLASH | L3 未走 flashcard（AR/单元有） | 接受或补 1 条 e2e |
+| G-L3-TXT | L3 仅 CSV（TXT 单元有） | 接受或补 1 条 e2e |
 
 ---
 
-## 4. GAP 清单（你可打回的点）
+## 轴 Q — DFX（仅「设计已承诺」进分母）
 
-| GAP-ID | 维度 | 缺什么 | 风险 | 代理建议 |
-|--------|------|--------|------|----------|
-| G-L3-FLASH | D-DEPTH | 浏览器未走 flashcard，仅 MCQ | 低（单元已覆盖） | 接受 / 或补 1 条 e2e |
-| G-L3-TXT | D-DEPTH | 浏览器仅 CSV，TXT 仅单元 | 低 | 接受 / 或补 1 条 e2e |
-| G-L3-EMPTY-EXAM | D-API-F | 空库开考的 4xx 无独立 UI 条 | 低（服务层有） | 接受 |
+| ID | DFX | 设计承诺？ | 分母条目 | N | M | % | 证据或 BLOCK 理由 | 裁定 |
+|----|-----|------------|----------|---|---|---|-------------------|------|
+| Q-REL | 可靠性 / 降级 | **是**（§2.1#3、§5.5） | Ollama 宕主路径；OCR 失败不白屏；speech 503 | 3 | 3 | 100% | e2e S-10/S-11；API 503 | PASS |
+| Q-AVL | 可用性（本机） | **是**（本机 Web 闭环） | 起服；`/ui` 可开；`/`→`/ui` | 3 | 3 | 100% | start + Playwright | PASS |
+| Q-SVC | 可服务性 | **部分**（§6 错误体、`/docs`） | 统一错误字段；OpenAPI 可开 | 2 | 2 | 100% | `/docs` e2e；错误 code 单测/API | PASS |
+| Q-SEC | 安全 | **否**（单用户本机、无账号） | — | 0 | 0 | — | **BLOCK**：本版无鉴权/多租户威胁模型 | BLOCK |
+| Q-PERF | 性能 | **否** | — | 0 | 0 | — | **BLOCK**：无 SLO；不跑 `/benchmark` 门禁 | BLOCK |
+| Q-SCA | 扩展性 | **架构有、测无承诺** | — | 0 | 0 | — | **BLOCK**：模块化/Adapter 是设计约束，无负载/水平扩展测 | BLOCK |
+| Q-CMP | 兼容性 | **部分** | Windows Web UI | 1 | 1 | 100% | Playwright Chromium；华为客户端 **BLOCK**（并行提案） | PASS+BLOCK |
+| Q-OBS | 可观测性 | **弱/未单列** | — | 0 | 0 | — | **BLOCK**：无指标/告警承诺 | BLOCK |
+
+**轴 Q 公式：**  
+`承诺 DFX 覆盖率 = 有 TC 或显式 BLOCK 的承诺项 / 设计已承诺项`  
+未承诺项必须出现在 BLOCK 表，避免「没写 = 已覆盖」假绿。
+
+### 显式 BLOCK 总表（功能非目标 + 未承诺 DFX）
+
+| BLOCK-ID | 轴 | 内容 | 挡 MVP？ |
+|----------|----|------|----------|
+| B-SPEECH | F/Q | 真机发音评测 | 否 |
+| B-HUAWEI | F/Q-CMP | 华为客户端 | 否 |
+| B-SRS / B-CRAWL / B-CLOUD | F | 设计非目标 | 否 |
+| B-SEC / B-PERF / B-SCA / B-OBS | Q | 未承诺 DFX | 否 |
 
 ---
 
-## 5. 一票否决自检（VC V1–V10 适配本仓）
+## §V 一票否决（人可扫）
 
-| V# | 检查 | 结果 |
+| V# | 条件 | 本仓 |
 |----|------|------|
-| V1 | 只有 curl/探活冒充方案 | 否 — 有 pytest+e2e+矩阵 |
-| V2 | 条数远低于分母且无 BLOCK | 否 |
-| V3 | 设计 §9 某行无证据 | 否 |
-| V4 | 稳定 API 无失败/降级证据 | 否（空库/503/OCR） |
-| V5 | 「文件存在」冒充 HTTP/UI | 否 |
-| V6 | skip/假绿当 PASS | 否（本回合 collect 34） |
-| V7 | 报告红但清单绿 | 否 |
-| V8 | OpenSpec 与实现矛盾 | 未发现 |
-| V9 | skip DEBT 写进预期 PASS | 否 |
-| V10 | 双真源未 supersede | 归档后主规格单一 |
+| V-F1 | 轴 F 某层承诺行无 TC 且无 BLOCK | 无 |
+| V-Q1 | 设计已承诺 DFX 无 TC 且无 BLOCK | 无 |
+| V-Q2 | 用「功能用例很多」冒充 DFX 已测 | 无（分轴列出） |
+| V-X1 | 假绿（skip 当 PASS、文件存在冒充 HTTP） | 无 |
 
 ---
 
-## 6. 人审动作（30 秒）
+## 人审 30 秒
 
-1. 看 §0 总览结论是否认同。  
-2. 扫 §1：有无「覆盖率 <100% 且未写 BLOCK/GAP」。  
-3. 看 §4 GAP：接受则过；不接受则 `打回：G-L3-FLASH` 这类 ID。  
-4. **不要**打开 `e2e/system.spec.ts` 或 pytest 日志来评完备度。
+1. 轴 F 是否有空行？  
+2. 轴 Q：**承诺行**是否都有 PASS 或 BLOCK？未承诺是否都在 BLOCK 表？  
+3. GAP 接不接受？  
+4. 回复一句即可。
 
----
-
-## 7. 工具说明（回答「工具里有没有」）
-
-| 工具/技能 | 能做什么 | 本仓用法 |
-|-----------|----------|----------|
-| **`vc-test-deliverable-review`** | 多维完备度 M/N、一票否决、假 PASS 审计 | **本表即其 LanLearn 适配产出**（无 vcompany 三轨 Subagent 时由代理填表） |
-| **`vc-test-plan-author` / `vc-test-case-author`** | 写方案/用例 + 强制 COV 公式 | MVP 已实现后，用矩阵代替长用例正文给人审 |
-| **gstack `/qa`** | 浏览器路径打勾 + Completeness 选项分 | 补 D-GATE / 路径证据，**不替代**本矩阵的分母追溯 |
-| **本文件** | 人审唯一完备度入口 | H-AC-1 主件；一页纸场景改为可选冒烟 |
-
-代理再跑验收时：**先刷新本表 M/N 与 GAP**，再更新执行摘要勾选。
+**证据指针（代理维护）：** pytest 34 · Playwright 5 · `docs/superpowers/qa/*` · OpenSpec archive  
+**可选冒烟：** [`acceptance-one-pager.md`](./acceptance-one-pager.md)（不用于评完备度）
