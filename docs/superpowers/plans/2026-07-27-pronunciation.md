@@ -14,10 +14,11 @@
 
 - Only connect existing WSL Ollama via `OLLAMA_HOST`; never install a second Windows Ollama.
 - Domain packages must not import concrete HTTP/OCR clients (Adapter discipline).
-- On Ollama failure: HTTP 503, `code=ollama_unavailable`; study/exam must keep working.
+- On Ollama failure **or timeout**: HTTP 503 + ErrorBody; study/exam must keep working.
 - Error body always includes `code`, `message`, `details`.
 - Chromium MediaRecorder webm is the supported MVP audio format.
-- Q-PERF / Q-SEC etc. not committed → document BLOCK in acceptance matrix; no load tests required.
+- **Q-PERF committed:** server-side `/speech/evaluate` **mean latency ≤ 2.0s** over ≥5 samples (Fake path automated). `SPEECH_TIMEOUT_SEC` default **2**; single call exceeding budget → 503.
+- **Completion gate = MVP-grade:** `pytest` **and** `npm run test:e2e` **and** dual-axis acceptance matrix. **Forbidden:** claim done on pytest-only.
 
 ---
 
@@ -148,7 +149,40 @@ git commit -m "feat: implement speech evaluate API with progress events"
 
 ---
 
-### Task 3: Real Ollama adapter (best-effort JSON)
+### Task 2b: Q-PERF average ≤ 2s + timeout
+
+**Files:**
+- Modify: `src/es_app/config.py` — `speech_timeout_sec: float = 2.0` (`SPEECH_TIMEOUT_SEC`)
+- Modify: `src/es_app/speech/service.py` / ollama client — enforce timeout
+- Test: `tests/test_speech_perf.py`
+
+- [ ] **Step 1: Failing perf test**
+
+```python
+import statistics
+import time
+
+def test_speech_evaluate_mean_latency_under_2s(client_with_fake_speech):
+    samples = []
+    for _ in range(5):
+        t0 = time.perf_counter()
+        # POST /speech/evaluate with tiny fixture bytes
+        r = client_with_fake_speech.post(...)
+        assert r.status_code == 200
+        samples.append(time.perf_counter() - t0)
+    assert statistics.mean(samples) <= 2.0
+```
+
+- [ ] **Step 2: Timeout test** — Fake/mock that sleeps >2s → 503
+
+- [ ] **Step 3: Implement timeout budget + PASS tests + commit**
+
+```bash
+git commit -m "test: enforce speech evaluate mean latency <= 2s and timeout"
+```
+
+---
+
 
 **Files:**
 - Create: `src/es_app/adapters/ollama_client.py`
