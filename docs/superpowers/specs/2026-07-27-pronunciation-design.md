@@ -72,6 +72,7 @@ UI 录音/夹具 → POST /speech/evaluate
 
 - 具体客户端：`adapters/ollama_client.py`；测用 `FakeOllama`。  
 - 配置：`OLLAMA_HOST`、`OLLAMA_SPEECH_MODEL`、**`SPEECH_TIMEOUT_SEC=2`**（平均 SLO 的硬上限；单次调用不得超过此时限）。
+- **MVP 诚实说明：** 首版 Ollama 路径可为「启发式」（prompt + 音频元数据）；真·听音频多模态另开变更，不假装已 ASR。
 
 ## 5. UI
 
