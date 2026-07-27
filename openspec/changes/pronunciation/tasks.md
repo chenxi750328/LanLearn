@@ -1,9 +1,10 @@
 ## 1. Implementation
-- [ ] 0. Branch + this OpenSpec change
-- [ ] 1. FakeOllama + PronunciationResult
-- [ ] 2. SpeechService + API
-- [ ] 2b. Q-PERF mean≤2s + timeout
-- [ ] 3. OllamaClient
-- [ ] 4. progress speech_attempts
-- [ ] 5. UI + Playwright
-- [ ] 6. Acceptance matrix + pytest+e2e green
+- [x] 0. Branch + this OpenSpec change
+- [x] 1. FakeOllama + PronunciationResult/Score
+- [x] 2. SpeechService + API
+- [x] 2b. Q-PERF mean≤2s + timeout
+- [x] 3. OllamaClient (heuristic MVP)
+- [x] 4. progress speech_attempts
+- [x] 5. UI + Playwright（含启发式说明 + 503 mock）
+- [x] 6. Acceptance matrix + pytest+e2e
+- [ ] 7. A8→A12→H-AC→合入（进行中）

@@ -152,9 +152,38 @@ test("S-SPEECH: upload fixture audio and get score", async ({ page }) => {
   await expect(page.locator("#plan-info")).toBeVisible();
   await page.getByRole("button", { name: "开始今日背词" }).click();
   await expect(page.locator("#study-area")).toBeVisible();
+  await expect(page.locator("#speech-disclaimer")).toContainText("启发式");
   const audio = path.resolve("tests/fixtures/speech_sample.webm");
   await page.locator("#speech-audio-file").setInputFiles(audio);
   await page.getByRole("button", { name: "提交发音评测" }).click();
   await expect(page.locator("#speech-result")).toBeVisible({ timeout: 10_000 });
   await expect(page.locator("#speech-result")).toContainText(/得分|评测/);
+});
+
+test("S-SPEECH-503: mocked unavailable shows toast, study still works", async ({
+  page,
+}) => {
+  await page.route("**/speech/evaluate", async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        code: "ollama_unavailable",
+        message: "发音评测不可用：Ollama 未就绪",
+        details: null,
+      }),
+    });
+  });
+  await page.goto("/ui/");
+  await page.getByRole("button", { name: "创建托福计划" }).click();
+  await page.getByRole("button", { name: "开始今日背词" }).click();
+  await expect(page.locator("#study-area")).toBeVisible();
+  const audio = path.resolve("tests/fixtures/speech_sample.webm");
+  await page.locator("#speech-audio-file").setInputFiles(audio);
+  await page.getByRole("button", { name: "提交发音评测" }).click();
+  await expect(page.locator("#toast")).toContainText(/不可用|评测/, {
+    timeout: 10_000,
+  });
+  await expect(page.locator("#study-word")).not.toBeEmpty();
+  await expect(page.getByRole("heading", { name: "托福学习" })).toBeVisible();
 });

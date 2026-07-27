@@ -142,17 +142,39 @@ def test_speech_evaluate_timeout(data_dir, monkeypatch):
         assert resp.json()["code"] == "speech_timeout"
 
 
+def test_speech_evaluate_400_bad_word_id(data_dir, monkeypatch):
+    with _client_fake(data_dir, monkeypatch) as client:
+        resp = client.post(
+            "/speech/evaluate",
+            data={"word_id": "999999"},
+            files={"audio": ("t.webm", io.BytesIO(b"abc"), "audio/webm")},
+        )
+        assert resp.status_code == 400
+        assert resp.json()["code"] == "invalid_speech_request"
+
+
+def test_speech_attempts_in_progress_summary(data_dir, monkeypatch):
+    with _client_fake(data_dir, monkeypatch) as client:
+        words = client.get("/lexicon/words").json()
+        wid = words[0]["id"]
+        before = client.get("/progress/summary").json()["speech_attempts"]
+        resp = client.post(
+            "/speech/evaluate",
+            data={"word_id": str(wid)},
+            files={"audio": ("t.webm", io.BytesIO(b"abc"), "audio/webm")},
+        )
+        assert resp.status_code == 200
+        after = client.get("/progress/summary").json()["speech_attempts"]
+        assert after == before + 1
+
+
 def test_ollama_client_parse_json():
+    import json
+
     from es_app.adapters.ollama_client import OllamaClient
 
     client = OllamaClient("http://127.0.0.1:9", "m", timeout_sec=1)
-    raw = json_dumps_response('{"score": 0.7, "feedback": "不错"}')
+    raw = json.dumps({"response": 'here {"score": 0.7, "feedback": "不错"} ok'})
     score = client._parse_generate_response(raw)
     assert score.score == 0.7
     assert "不错" in score.feedback
-
-
-def json_dumps_response(inner: str) -> str:
-    import json
-
-    return json.dumps({"response": f"here {inner} ok"})

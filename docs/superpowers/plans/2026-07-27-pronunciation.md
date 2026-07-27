@@ -9,7 +9,7 @@
 **Tech Stack:** FastAPI, SQLite `progress_events`, stdlib `urllib` (or httpx) for Ollama, static Web UI, pytest + Playwright.
 
 **Design (H-SPEC-1 已批):** `docs/superpowers/specs/2026-07-27-pronunciation-design.md`  
-**本计划状态：** 待 **A2 eng-review** + **H-SPEC-2 计划批准** 后方可继续合入/验收门禁。
+**本计划状态：** A2 ENG CLEARED；**H-SPEC-2 计划批准 2026-07-27**。下步 A8→A14（禁止跳步验收）。
 
 ## Process order（纠正）
 
@@ -174,7 +174,7 @@ H-SPEC-1 设计批准
 | Review | Status | Notes |
 |--------|--------|-------|
 | Eng Review | **CLEAR**（run 1，2026-07-27） | 见下；计划已按决议改稿 |
-| Human H-SPEC-2 | **PENDING** | 请批「计划批准」 |
+| Human H-SPEC-2 | **CLEAR** | 用户 2026-07-27：「计划批准」 |
 
 ### Findings → resolutions
 
@@ -194,5 +194,5 @@ H-SPEC-1 设计批准
 - **Tests:** 计划含 200/400/503/timeout/mean≤2s/e2e；与设计双轴一致。  
 - **Perf:** Q-PERF 已承诺；门禁可测。
 
-**VERDICT:** ENG CLEARED — ready for **H-SPEC-2 计划批准**；批准前不得宣称发音特性可验收/合入。  
+**VERDICT:** ENG CLEARED + **H-SPEC-2 CLEARED** — proceed A8→A9→A10→A12→H-AC（仍禁止跳步验收）。  
 **NO UNRESOLVED DECISIONS**（#6 启发式已写入 Global Constraints）。
