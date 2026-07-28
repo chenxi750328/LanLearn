@@ -9,7 +9,7 @@
 **Tech Stack:** FastAPI, SQLite progress, `faster-whisper` (CUDA), ffmpeg CLI, lightweight IPA/g2p (`eng-to-ipa` or phonetic tokenizer), pytest + Playwright.
 
 **Design (H-SPEC-1 已批):** [`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`](../specs/2026-07-28-pronunciation-phoneme-design.md)  
-**本计划状态：** **A2 ENG CLEARED**（2026-07-28）；★ **停等 H-SPEC-2「计划批准」**（批准前不写业务码、不验收）。
+**本计划状态：** H-SPEC-2 **CLEAR**（2026-07-28「计划批准」）；★ 下一步 H-TEST（用例人审）。
 
 ## Process order（含人工卡点 — 代理必须停等）
 
@@ -50,8 +50,8 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 | 卡点 | 状态 |
 |------|------|
 | H-SPEC-1 | **CLEAR** — 2026-07-28「设计批准」 |
-| H-SPEC-2 | **PENDING** — A2 CLEAR；等「计划批准」 |
-| H-TEST | **BLOCKED** — 等 H-SPEC-2；再等人审用例 |
+| H-SPEC-2 | **CLEAR** — 2026-07-28「计划批准」 |
+| H-TEST | **PENDING** — 用例表已起草，等人审 |
 | H-AC-1 / H-AC-2 / H-MERGE / H-ARCH | **BLOCKED** — 未到时机 |
 
 **代理硬停规则：**
@@ -626,8 +626,8 @@ No TBD. Cloud is stub-capable (health false without key) — full Azure payload 
 | Review | Status | Notes |
 |--------|--------|-------|
 | Eng Review | **CLEAR**（run 1，2026-07-28） | 见下；计划已按决议改稿 |
-| Human H-SPEC-2 | **PENDING** | 请批「计划批准」 |
-| Human H-TEST | **BLOCKED** | 等 H-SPEC-2 后出用例表 |
+| Human H-SPEC-2 | **CLEAR** | 用户 2026-07-28：「计划批准」 |
+| Human H-TEST | **PENDING** | 等「发音用例通过」 |
 
 ### Findings → resolutions
 
