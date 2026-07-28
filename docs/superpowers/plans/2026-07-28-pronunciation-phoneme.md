@@ -558,6 +558,7 @@ test("S-SPEECH-503: mock evaluate 503 keeps study path", ...);
 | §5 API engine/details | T1, T6 |
 | §6 UI | T9 |
 | §7 门禁 P50/三证 | T8, T10, T12–13 |
+| §8 风险 phonetic/ffmpeg | T2, T3 |
 | §9 成功标准 / 人审 | T14–T16（H-AC-1/2、H-MERGE、H-ARCH） |
 | 人工审批点专章 | Human approval gates + Quality gates + T0a/T14–16 |
 | Fake 非默认 | T6, T9 |
