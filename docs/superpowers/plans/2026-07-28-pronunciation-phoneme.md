@@ -9,7 +9,7 @@
 **Tech Stack:** FastAPI, SQLite progress, `faster-whisper` (CUDA), ffmpeg CLI, lightweight IPA/g2p (`eng-to-ipa` or phonetic tokenizer), pytest + Playwright.
 
 **Design (H-SPEC-1 已批):** [`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`](../specs/2026-07-28-pronunciation-phoneme-design.md)  
-**本计划状态：** H-SPEC-2 **CLEAR**；H-TEST **CLEAR**（2026-07-28「用例通过」）；实现进行中（A4–）。
+**本计划状态：** H-SPEC-2 / H-TEST CLEAR；A8–A12 CLEAR；★ 停等 **H-AC-1「发音完备度通过」**。
 
 ## Process order（含人工卡点 — 代理必须停等）
 
