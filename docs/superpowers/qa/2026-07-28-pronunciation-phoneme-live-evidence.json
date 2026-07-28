@@ -1,0 +1,29 @@
+{
+  "cuda": true,
+  "device": "NVIDIA GeForce RTX 4090",
+  "model": "large-v3",
+  "fake": false,
+  "model_path": "/home/cx/.cache/huggingface/hub/models--Systran--faster-whisper-large-v3/snapshots/edaa852ec7e145841d8ffdb056a99866b5f0a478",
+  "fixture": "espeak abandon vs banana",
+  "hot_samples_sec": [
+    0.2874590359861031,
+    0.2754541739122942,
+    0.2982163759879768,
+    0.2590757890138775,
+    0.2607161980122328
+  ],
+  "p50_sec": 0.2754541739122942,
+  "p50_pass": true,
+  "good": {
+    "score": 1.0,
+    "hypothesis": "Abandon.",
+    "feedback": "音素对齐良好",
+    "engine": "local_whisper_align"
+  },
+  "bad": {
+    "score": 0.4285714285714286,
+    "hypothesis": "Banana.",
+    "feedback": "多读了 /b/；音素 /b/ 读成了 /n/；缺少音素 /d/；缺少音素 /n/"
+  },
+  "directionality_pass": true
+}

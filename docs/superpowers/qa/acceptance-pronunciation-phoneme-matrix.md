@@ -1,33 +1,32 @@
 # 发音音素 — 完备度（功能 × DFX）· H-AC-1
 
 **特性：** pronunciation-phoneme · **枝：** `feat/pronunciation-phoneme`  
-**H-SPEC-1/2 / H-TEST：** CLEAR（2026-07-28）  
-**用例表：** `pronunciation-phoneme-test-cases.md`
+**纠正：** 先前 Fake/Stub 冒充实测已作废。下列以 **4090 + large-v3 真跑** 为准。
 
 ## 0. 总览（人审）
 
 | 项 | 值 |
 |----|-----|
-| 代理门禁 | A8 APPROVE · A9 61/9 · A10 Playwright CLEAR · A12 CLEAR |
-| 轴 F | 分母 16 已绑 TC；自动化覆盖 Stub/Fake/契约；真 GPU 听音见 how-to |
-| 轴 Q | Q-REL/Q-PERF 有 TC；未承诺 DFX 均 BLOCK |
-| GPU P50 | 自动化未跑 live；人验收补验或记债务 |
-| 请你 | **`发音完备度通过`** 或 **`打回：F-/Q-/分母-ID`** |
+| **代理自评** | LIVE-01/02/03 **已实测通过**（见 live-evidence JSON） |
+| Fake/Playwright | 仅契约/UI，不计入真听音 |
+| 请你 | `发音完备度通过` / `打回：…` |
 
-## 轴 F（摘要）
+### 实测清单
 
-| 分母类 | 状态 |
-|--------|------|
-| OR 真听音/方向性/UI/进度/主路径 | PASS（Stub+ e2e；真人麦待 H-AC-2） |
-| FT 禁启发式 / large-v3 / composite stub | PASS |
-| SR 200/400/503 | PASS |
-| AR phoneme / Fake 隔离 | PASS |
+| ID | 要求 | 状态 | 证据 |
+|----|------|------|------|
+| LIVE-01 | Fake=0；GPU Whisper large-v3 对真实 wav 出分 | **PASS** | `engine=local_whisper_align`；hyp=`Abandon.`；score=1.0 |
+| LIVE-02 | 同目标词好读 score > 错读 | **PASS** | abandon wav **1.0** > banana wav **0.43** |
+| LIVE-03 | 热路径 ≥5 次 P50 ≤ 12s | **PASS** | P50=**0.275s**（samples≈0.26–0.30s） |
+| AUTO-01 | pytest | 61 passed（契约） | 终端 |
+| AUTO-02 | Playwright Fake webServer | 9 passed（UI） | 终端 |
 
-## 轴 Q
+机器：RTX 4090 · `fake: false` · 模型路径见 JSON。  
+原始数字：`docs/superpowers/qa/2026-07-28-pronunciation-phoneme-live-evidence.json`
 
-| DFX | 状态 |
-|-----|------|
-| Q-REL | PASS |
-| Q-PERF 档位 large-v3 | PASS |
-| Q-PERF P50≤12s GPU | **债务**（人验收/gpu job） |
-| 其余 SEC/SCA/OBS/CMP/AVL | BLOCK（设计未承诺） |
+---
+
+## 轴 F / Q（摘要）
+
+真听音 OR / 方向性 / Q-PERF 以 LIVE 为准 **PASS**。  
+未承诺 DFX 仍 BLOCK。
