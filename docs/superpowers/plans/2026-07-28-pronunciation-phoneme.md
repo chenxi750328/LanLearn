@@ -618,3 +618,36 @@ No TBD. Cloud is stub-capable (health false without key) — full Azure payload 
 - Port method name: **`evaluate(word, phonetic, audio_bytes)`** everywhere (not `evaluate_pronunciation`).
 - Error codes: `speech_engine_unavailable`, `speech_timeout`, `invalid_speech_request`.
 - `engine` string: `local_whisper_align` | `fake` | `cloud_azure` (if implemented).
+
+---
+
+## GSTACK REVIEW REPORT
+
+| Review | Status | Notes |
+|--------|--------|-------|
+| Eng Review | **CLEAR**（run 1，2026-07-28） | 见下；计划已按决议改稿 |
+| Human H-SPEC-2 | **PENDING** | 请批「计划批准」 |
+| Human H-TEST | **BLOCKED** | 等 H-SPEC-2 后出用例表 |
+
+### Findings → resolutions
+
+| # | Issue | Severity | Resolution |
+|---|-------|----------|------------|
+| 1 | OpenSpec `pronunciation-phoneme` 缺失，H-SPEC-2 材料不齐 | High | 已建 `openspec/changes/pronunciation-phoneme/`；旧 `pronunciation` 标 SUPERSEDED |
+| 2 | 音标缺失策略未写入 Global Constraints | Medium | 已写：phonetic → eng-to-ipa → 400；种子补 phonetic |
+| 3 | H-TEST 必含 TC 缺 progress/`speech_attempts` | Medium | 已加 **TC-F-07** |
+| 4 | Task 1 未标明须等 H-SPEC-2 | Medium | Task 1 增加 Gate |
+| 5 | 从启发式枝分叉可能残留 Ollama 发音路径 | High | Global Constraints：必须删除/永不挂载；Task 6 负责 |
+| 6 | `eng-to-ipa` 非音位学金标准 | Accepted risk | 优先词库 IPA；人验收以本机对齐可分为准；不对齐质量降为启发式 |
+| 7 | CI Fake vs 人验收 Fake=0 易混 | Medium | 已写：e2e 仅 webServer 可 Fake；H-AC 强制 Fake=0 |
+| 8 | 人工卡点曾缺「测试用例人审」 | Critical（流程） | 已加 **H-TEST** + Task 0c（本 run 前已合入） |
+
+### Architecture / tests / perf
+
+- **Architecture:** `PronunciationPort` 与 Ollama 解耦正确；composite 本机→云符合 C；4090 + large-v3 与质量基线一致。  
+- **Tests:** 人读 TC（H-TEST）→ 自动化映射 → 三证；方向性与 P50 有任务。  
+- **Perf:** 旧 ≤2s 已废；P50≤12s + timeout 30s 可测。  
+- **Human gates:** H-SPEC / H-TEST / H-AC / H-MERGE / H-ARCH 齐全且有停等原话。
+
+**VERDICT:** **ENG CLEARED** — 下一步 ★ 人回 **`计划批准`**（或 `打回：…`）。批准前禁止业务实现与 H-TEST/H-AC 索要。  
+**NO UNRESOLVED DECISIONS**（#6 为已接受风险，已写入约束）。
