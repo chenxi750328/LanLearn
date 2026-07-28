@@ -5,7 +5,7 @@
 **现行设计（H-SPEC-1 已批）：** [`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`](../specs/2026-07-28-pronunciation-phoneme-design.md)  
 
 **现行实现计划：** [`docs/superpowers/plans/2026-07-28-pronunciation-phoneme.md`](./2026-07-28-pronunciation-phoneme.md)  
-**状态：** 待 A2 eng-review + **H-SPEC-2「计划批准」**（批准前不写业务码）。人审卡点见计划内 **Human approval gates**（H-SPEC-1/2、**H-TEST 测试用例**、H-AC-1/2、H-MERGE、H-ARCH）。
+**状态：** **A2 ENG CLEARED**；★ 停等 **H-SPEC-2「计划批准」**。人审卡点见计划 **Human approval gates**（含 H-TEST）。
 
 **已作废实现依据：** [`2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md) + [`2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)（启发式 / ≤2s / Fake 可验收）。
 

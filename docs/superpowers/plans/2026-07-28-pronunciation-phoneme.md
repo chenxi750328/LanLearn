@@ -9,7 +9,7 @@
 **Tech Stack:** FastAPI, SQLite progress, `faster-whisper` (CUDA), ffmpeg CLI, lightweight IPA/g2p (`eng-to-ipa` or phonetic tokenizer), pytest + Playwright.
 
 **Design (H-SPEC-1 已批):** [`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`](../specs/2026-07-28-pronunciation-phoneme-design.md)  
-**本计划状态：** 待 A2 eng-review + **H-SPEC-2「计划批准」**（批准前不写业务码、不验收）。
+**本计划状态：** **A2 ENG CLEARED**（2026-07-28）；★ **停等 H-SPEC-2「计划批准」**（批准前不写业务码、不验收）。
 
 ## Process order（含人工卡点 — 代理必须停等）
 
@@ -50,7 +50,7 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 | 卡点 | 状态 |
 |------|------|
 | H-SPEC-1 | **CLEAR** — 2026-07-28「设计批准」 |
-| H-SPEC-2 | **PENDING** — 等 A2 +「计划批准」 |
+| H-SPEC-2 | **PENDING** — A2 CLEAR；等「计划批准」 |
 | H-TEST | **BLOCKED** — 等 H-SPEC-2；再等人审用例 |
 | H-AC-1 / H-AC-2 / H-MERGE / H-ARCH | **BLOCKED** — 未到时机 |
 
@@ -95,6 +95,10 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 - 领域包不直连 Whisper/云 HTTP 细节以外的泄漏：引擎在 `adapters/`；`SpeechService` 只依赖 `PronunciationPort`。
 - 完成门禁：pytest + Playwright + 双轴矩阵；e2e 不依赖 Fake 默认；无 GPU CI 可 mark，须附 WSL GPU 证据。
 - 云可选兜底；人验收以本机为准。
+- **音标：** 优先词库 `phonetic`（IPA）；缺失则 `eng-to-ipa(word)`；仍空 → 400 `invalid_speech_request`（不得静默 0 分糊弄）。
+- **种子词：** TOEFL builtin 词条应带可用 phonetic；实现期核对/补齐高频评测词。
+- **旧枝：** 从 `feat/pronunciation` 分出后，启发式代码必须删除或永不挂载，不得残留为默认路径。
+- **进度：** 成功评测须写 `kind=speech` 并反映 `speech_attempts`（对应用例 TC-F-07）。
 
 ## File map
 
@@ -170,6 +174,7 @@ git checkout -b feat/pronunciation-phoneme
 | TC-F-06 | UI 文案非「启发式」；主路径不回归 |
 | TC-Q-REL-01 | Fake 默认关闭；`start.ps1` 不设 Fake=1 |
 | TC-Q-PERF-01 | 热路径 P50 ≤ 12s（GPU）；默认模型 large-v3 |
+| TC-F-07 | 成功评测后 progress `kind=speech` / `speech_attempts` 增加 |
 
 - [ ] **Step 1:** 代理写齐用例表（人读；禁止附 pytest 源码当主材料）  
 - [ ] **Step 2:** Commit `docs: pronunciation-phoneme test cases for H-TEST`  
@@ -180,6 +185,8 @@ git checkout -b feat/pronunciation-phoneme
 ---
 
 ### Task 1: Models + PronunciationPort + FakePronunciation
+
+**Gate:** 仅在 ★ H-SPEC-2 `计划批准` 之后开始；自动化断言的 TC 映射在 ★ H-TEST 通过后视为验收证据。
 
 **Files:**
 - Modify: `src/es_app/speech/models.py`
@@ -598,7 +605,7 @@ test("S-SPEECH-503: mock evaluate 503 keeps study path", ...);
 | §7 门禁 P50/三证 | T8, T10, T12–13 |
 | §8 风险 phonetic/ffmpeg | T2, T3 |
 | §9 成功标准 / 人审 | T14–T16（H-AC-1/2、H-MERGE、H-ARCH） |
-| 人工审批点专章 | Human approval gates + Quality gates + T0a/T14–16 |
+| 人工审批点专章 | Human approval gates（含 **H-TEST**）+ Quality gates + T0a/T0c/T14–16 |
 | Fake 非默认 | T6, T9 |
 | 旧 ≤2s 作废 | T6, T8 |
 
