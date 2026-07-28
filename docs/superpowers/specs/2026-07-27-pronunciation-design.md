@@ -1,9 +1,9 @@
 # 发音评测（pronunciation）— 设计
 
 **日期：** 2026-07-27  
-**状态：** 设计已批准（H-SPEC，2026-07-27）  
-**依据：** `docs/superpowers/specs/2026-07-24-english-learning-design.md` §5.3 / §5.5 / §6；入口计划 `plans/2026-07-24-pronunciation.md`  
-**修订：** 2026-07-27 — 承诺 Q-PERF 平均 ≤2s；成功标准改为与托福 MVP 同级三证（禁止只写 pytest）
+**状态：** **已作废（实现依据）** — 2026-07-28 H-AC 打回（启发式假评测）。后续以实现为准：`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`  
+**依据（历史）：** `docs/superpowers/specs/2026-07-24-english-learning-design.md` §5.3 / §5.5 / §6；入口计划 `plans/2026-07-24-pronunciation.md`  
+**修订：** 2026-07-27 — 曾承诺 Q-PERF≤2s 与「启发式 MVP」（已被音素设计取代，勿再实现）
 
 ## 1. 目标
 
