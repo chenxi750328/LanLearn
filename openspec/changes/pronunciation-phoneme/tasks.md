@@ -2,10 +2,10 @@
 
 > ★ 人审未过不得跳步。详见计划 Human approval gates。
 
-- [ ] 0a OpenSpec（本目录）
-- [ ] ★ H-SPEC-2 `计划批准`
-- [ ] 0b 建枝 `feat/pronunciation-phoneme`
-- [ ] 0c 用例交付件 → ★ H-TEST `发音用例通过`
+- [x] 0a OpenSpec（本目录）
+- [x] ★ H-SPEC-2 `计划批准`（2026-07-28）
+- [x] 0b 建枝 `feat/pronunciation-phoneme`
+- [ ] 0c 用例交付件 → ★ H-TEST `发音用例通过`（表已起草）
 - [ ] 1 PronunciationPort + Fake
 - [ ] 2 phonemes align/score
 - [ ] 3 audio decode ffmpeg
