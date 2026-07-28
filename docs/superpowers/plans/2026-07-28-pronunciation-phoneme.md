@@ -155,32 +155,24 @@ git checkout -b feat/pronunciation-phoneme
 
 ---
 
-### Task 0c: ★ 测试用例交付件 + H-TEST（人工审批点，**A9/H-AC 前置**）
+### Task 0c: ★ 测试用例交付件 + H-TEST（人工审批点，**须双轴完备度排查**）
 
 **Files:**
-- Create: `docs/superpowers/qa/pronunciation-phoneme-test-cases.md`
+- Create/Update: `docs/superpowers/qa/pronunciation-phoneme-test-cases.md`
 
-**用例表最低列：** `TC-ID` | 轴(F/Q) | 场景 | 前置 | 步骤要点 | 期望 | 自动化映射（可后填 pytest/e2e 名）
+**硬性格式（对齐 MVP 完备度 + `dfx-axis.md`）：**
 
-**必须覆盖的 TC（可增不可默删）：**
+1. **§0** 轴 F / 轴 Q 覆盖率与一票否决自检（禁止只甩「几条场景」无分母）  
+2. **分母底表**：从设计抽出 D-OR/FT/SR/AR + 已承诺 Q-*；未承诺 Q-* 必须 **BLOCK 行**  
+3. **用例表**：每条含 轴 / 层(OR|FT|SR|AR) / DFX-ID / 类型 / 期望 / 状态  
+4. **§2 追溯矩阵**：分母-ID → TC-ID 全覆盖（含负路径：启发式禁止、400/503）  
+5. **禁止**：用「功能 TC 很多」冒充 DFX 已覆盖（V-Q2）
 
-| TC-ID | 要点 |
-|-------|------|
-| TC-F-01 | 真音频 → 200 + score + 音素向 feedback + `engine=local_whisper_align` |
-| TC-F-02 | 同词好读 score **>** 错读 |
-| TC-F-03 | 无音频 / 坏 word_id → 400 |
-| TC-F-04 | 引擎不可用 → 503 `speech_engine_unavailable`；背词仍可用 |
-| TC-F-05 | 超时 → 503 `speech_timeout` |
-| TC-F-06 | UI 文案非「启发式」；主路径不回归 |
-| TC-Q-REL-01 | Fake 默认关闭；`start.ps1` 不设 Fake=1 |
-| TC-Q-PERF-01 | 热路径 P50 ≤ 12s（GPU）；默认模型 large-v3 |
-| TC-F-07 | 成功评测后 progress `kind=speech` / `speech_attempts` 增加 |
-
-- [ ] **Step 1:** 代理写齐用例表（人读；禁止附 pytest 源码当主材料）  
-- [ ] **Step 2:** Commit `docs: pronunciation-phoneme test cases for H-TEST`  
-- [ ] **Step 3:** ★ **停等** — 只发用例表路径 +「请回复：`发音用例通过` / `打回：TC-ID`」  
-- [ ] **Step 4:** 人回通过后，更新本计划状态表 H-TEST=CLEAR；打回则改用例再请审  
-- [ ] **硬停：** 未见 `发音用例通过` → 不得宣称 A9 完成、不得进入 Task 14 H-AC
+- [ ] **Step 1:** 按上列格式写齐（已修订为双轴完备度版）  
+- [ ] **Step 2:** Commit  
+- [ ] **Step 3:** ★ **停等** — 只发用例文件 +「请回复：`发音用例通过` / `打回：TC-ID|分母-ID`」  
+- [ ] **Step 4:** 通过后 H-TEST=CLEAR；打回则按 ID 补分母/TC 再审  
+- [ ] **硬停：** 未见 `发音用例通过` → 不得宣称 A9、不得进 H-AC
 
 ---
 
