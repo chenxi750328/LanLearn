@@ -138,7 +138,15 @@ class LocalWhisperAlignEngine:
                     aligned_errors=[],
                 ),
             )
-        hyp_ph = hypothesis_phonemes(hyp)
+        try:
+            hyp_ph = hypothesis_phonemes(hyp)
+        except ValueError as exc:
+            raise AppError(
+                "speech_engine_unavailable",
+                f"无法将转写结果转为音素：{hyp!r}",
+                status_code=503,
+                details=str(exc),
+            ) from exc
         errors = align_phonemes(ref, hyp_ph)
         return PronunciationScore(
             score=score_from_alignment(ref, errors),

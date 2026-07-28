@@ -7,7 +7,7 @@ from es_app.speech.models import PronunciationScore
 
 
 class CloudPronunciationEngine:
-    """Optional cloud fallback. Without API key, always unhealthy."""
+    """Optional cloud fallback. Stub until Azure mapping lands — never healthy."""
 
     engine_id = "cloud_azure"
 
@@ -15,20 +15,13 @@ class CloudPronunciationEngine:
         self._api_key = (api_key or os.environ.get("SPEECH_AZURE_SPEECH_KEY") or "").strip()
 
     def health_check(self) -> bool:
-        return bool(self._api_key)
+        # Key alone does not mean evaluate works; keep unhealthy until implemented.
+        return False
 
     def evaluate(
         self, word: str, phonetic: str | None, audio_bytes: bytes
     ) -> PronunciationScore:
-        _ = (word, phonetic, audio_bytes)
-        if not self.health_check():
-            raise AppError(
-                "speech_engine_unavailable",
-                "云发音引擎未配置",
-                status_code=503,
-            )
-        # Key present but full Azure mapping not implemented in this change:
-        # fail-closed rather than pretend quality.
+        _ = (word, phonetic, audio_bytes, self._api_key)
         raise AppError(
             "speech_engine_unavailable",
             "云发音引擎尚未接入完整评测",

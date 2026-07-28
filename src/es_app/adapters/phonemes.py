@@ -83,11 +83,12 @@ def _g2p(word: str) -> list[str]:
 
         converted = ipa.convert(key)
         if converted and "*" not in converted:
-            return _tokenize_ipa(converted)
+            ph = _tokenize_ipa(converted)
+            if ph:
+                return ph
     except Exception:  # noqa: BLE001
         pass
-    # last resort: letters (weak); still non-empty for scoring path
-    return list(re.sub(r"[^a-z]", "", key))
+    raise ValueError(f"cannot derive IPA phonemes for word={word!r}")
 
 
 def target_phonemes(word: str, phonetic: str | None) -> list[str]:
@@ -95,17 +96,13 @@ def target_phonemes(word: str, phonetic: str | None) -> list[str]:
         ph = _tokenize_ipa(phonetic)
         if ph:
             return ph
-    ph = _g2p(word)
-    if not ph:
-        raise ValueError(f"cannot derive phonemes for word={word!r}")
-    return ph
+    return _g2p(word)
 
 
 def hypothesis_phonemes(hypothesis_text: str) -> list[str]:
     text = (hypothesis_text or "").strip()
     if not text:
         return []
-    # take first token as word hypothesis
     first = re.split(r"\s+", text)[0]
     first = re.sub(r"[^A-Za-z']", "", first)
     if not first:

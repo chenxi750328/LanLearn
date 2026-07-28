@@ -201,7 +201,14 @@
       }
       const pct = Math.round(100 * body.score);
       const eng = body.engine ? ` · ${body.engine}` : "";
-      box.textContent = `得分 ${pct}%${eng} · ${body.feedback}`;
+      let extra = "";
+      const errs = body.details?.aligned_errors;
+      if (Array.isArray(errs) && errs.length) {
+        extra = " · 音素差：" + errs.slice(0, 3).map((e) => e.op + (e.ref || "") + "→" + (e.hyp || "")).join(", ");
+      } else if (body.details?.target_phonemes) {
+        extra = " · 音素：" + body.details.target_phonemes.join(" ");
+      }
+      box.textContent = `得分 ${pct}%${eng} · ${body.feedback}${extra}`;
       box.classList.add("correct");
       box.classList.remove("wrong");
       showToast("发音评测完成");

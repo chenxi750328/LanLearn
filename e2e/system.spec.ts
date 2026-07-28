@@ -159,6 +159,7 @@ test("S-SPEECH: upload fixture audio and get score", async ({ page }) => {
   await page.getByRole("button", { name: "提交发音评测" }).click();
   await expect(page.locator("#speech-result")).toBeVisible({ timeout: 10_000 });
   await expect(page.locator("#speech-result")).toContainText(/得分|评测/);
+  await expect(page.locator("#speech-result")).toContainText(/fake|local_whisper|engine|得分/i);
 });
 
 test("S-SPEECH-503: mocked unavailable shows toast, study still works", async ({
@@ -169,8 +170,8 @@ test("S-SPEECH-503: mocked unavailable shows toast, study still works", async ({
       status: 503,
       contentType: "application/json",
       body: JSON.stringify({
-        code: "ollama_unavailable",
-        message: "发音评测不可用：Ollama 未就绪",
+        code: "speech_engine_unavailable",
+        message: "发音评测引擎不可用",
         details: null,
       }),
     });

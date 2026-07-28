@@ -31,6 +31,10 @@ class Settings(BaseSettings):
         default="large-v3",
         validation_alias="WHISPER_MODEL",
     )
+    whisper_device: str = Field(
+        default="cuda",
+        validation_alias="WHISPER_DEVICE",
+    )
     speech_azure_speech_key: str | None = Field(
         default=None,
         validation_alias="SPEECH_AZURE_SPEECH_KEY",

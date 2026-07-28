@@ -46,7 +46,10 @@ def build_pronunciation_engine(settings: Settings) -> PronunciationPort:
     if settings.speech_fake:
         return FakePronunciation(healthy=True)
 
-    asr = FasterWhisperAsr(model_size=settings.whisper_model, device="cuda")
+    asr = FasterWhisperAsr(
+        model_size=settings.whisper_model,
+        device=settings.whisper_device,
+    )
     local = LocalWhisperAlignEngine(
         asr,
         model_name=f"faster-whisper-{settings.whisper_model}",
@@ -57,7 +60,6 @@ def build_pronunciation_engine(settings: Settings) -> PronunciationPort:
         return local
     if mode == "cloud":
         return cloud
-    # auto: local primary, cloud fallback
     return CompositePronunciationEngine(local, cloud)
 
 

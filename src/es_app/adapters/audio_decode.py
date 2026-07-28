@@ -6,14 +6,18 @@ import subprocess
 from es_app.errors import AppError
 
 
-def to_wav_bytes(audio_bytes: bytes, filename_hint: str = "audio.webm") -> bytes:
+def to_wav_bytes(
+    audio_bytes: bytes,
+    filename_hint: str = "audio.webm",
+    *,
+    timeout_sec: float = 30.0,
+) -> bytes:
     if not audio_bytes:
         raise AppError(
             "invalid_speech_request",
             "请上传音频文件",
             status_code=400,
         )
-    # RIFF WAVE passthrough
     if len(audio_bytes) >= 12 and audio_bytes[:4] == b"RIFF" and audio_bytes[8:12] == b"WAVE":
         return audio_bytes
 
@@ -41,8 +45,14 @@ def to_wav_bytes(audio_bytes: bytes, filename_hint: str = "audio.webm") -> bytes
             input=audio_bytes,
             capture_output=True,
             check=False,
-            timeout=30,
+            timeout=max(1.0, float(timeout_sec)),
         )
+    except subprocess.TimeoutExpired as exc:
+        raise AppError(
+            "speech_timeout",
+            f"音频解码超时（>{timeout_sec}s）",
+            status_code=503,
+        ) from exc
     except Exception as exc:  # noqa: BLE001
         raise AppError(
             "speech_engine_unavailable",
