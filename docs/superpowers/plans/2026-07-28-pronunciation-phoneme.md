@@ -18,15 +18,18 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
   → A1 写本计划（本文件）
   → A2 plan eng-review → ENG CLEARED
   → ★ H-SPEC-2 人批计划（停等：「计划批准」）
-  → A4–A7 feat/pronunciation-phoneme 实现（TDD）
+  → 代理起草「发音测试用例」交付件（人读双轴清单，非 pytest 源码）
+  → ★ H-TEST 人审测试用例（停等：「发音用例通过」）—— 未过不得当 A9 完成、不得进 H-AC
+  → A4–A7 feat 实现（TDD：自动化测必须可映射到已批用例 ID）
   → A8 code review → A9 三证 → A10 → A12
   → ★ H-AC-1 人审完备度（停等：「发音完备度通过」）
   → ★ H-AC-2 人验收（停等：「发音验收通过」；须 Fake=0 + GPU）
-  → ★ A14 人选定合入方式后 ship/merge
+  → ★ H-MERGE 人选定合入方式
+  → A14 ship/merge
   → ★ H-ARCH 人允归档（停等：「允许归档」）
 ```
 
-**禁止：** 计划未批就实现；A8–A12 未齐就索要验收；Fake/启发式再次当人验收；为刷 P50 默认降模型档；跳过任一 ★ 人审卡点。
+**禁止：** 计划未批就实现；**测试用例未人审就宣称测完/索要验收**；A8–A12 未齐就索要验收；Fake/启发式再次当人验收；为刷 P50 默认降模型档；跳过任一 ★ 人审卡点。
 
 ## Human approval gates（人工审批点 — 对齐 MVP §H2）
 
@@ -36,7 +39,8 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 |------|------|----------|----------------------|----------|----------|
 | **H-SPEC-1** | 设计稿完成后、写大段代码前 | 范围/非目标/质量基线（真听音 B、本机优先 C、不降级） | 设计 md | `设计批准` | `打回：…` |
 | **H-SPEC-2** | A1 计划 + OpenSpec 骨架就绪、**任何业务码之前** | 计划是否可测、门禁是否齐、人工卡点是否齐全 | 本计划 + OpenSpec proposal 摘要 | `计划批准` | `打回：…` |
-| **H-AC-1** | A8–A12 CLEAR 之后、宣称可验收前 | **双轴完备度**（F + Q-REL + Q-PERF）；方向性/非 Fake 默认是否锁定 | `acceptance-pronunciation-phoneme-matrix.md` §0 | `发音完备度通过` | `打回：F-/Q-/G-ID` |
+| **H-TEST** | H-SPEC-2 后、A9/H-AC 前（**建议在大批实现/自动化编码前**） | **测试用例是否覆盖设计承诺**（真听音、方向性、503、P50、非 Fake 默认、主路径不回归）；用例 ID 是否可追溯 | `docs/superpowers/qa/pronunciation-phoneme-test-cases.md`（双轴用例表：ID / 轴 / 步骤要点 / 期望；**禁止**甩 pytest/e2e 全文） | `发音用例通过` | `打回：TC-ID` |
+| **H-AC-1** | A8–A12 CLEAR 且 H-TEST CLEAR 之后 | **双轴完备度**（F + Q-REL + Q-PERF）；用例执行是否对上已批 TC | `acceptance-pronunciation-phoneme-matrix.md` §0 | `发音完备度通过` | `打回：F-/Q-/G-ID` |
 | **H-AC-2** | H-AC-1 通过后 | 本机 GPU 真麦/真音频：出分 + 音素向纠错 + 错读更低分 | `…-hac-summary.md` 一行结论 + 怎么验 30s | `发音验收通过` | `打回：…` |
 | **H-MERGE** | H-AC-2 通过后、合入前 | 合入方式：`--no-ff` 本地 / PR / 暂缓 | 一句话选项 | `合入：no-ff` / `合入：PR` / `暂缓合入` | — |
 | **H-ARCH** | OpenSpec archive 前 | 是否允许归档 change | archive 清单 | `允许归档` | `暂缓归档` |
@@ -47,17 +51,19 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 |------|------|
 | H-SPEC-1 | **CLEAR** — 2026-07-28「设计批准」 |
 | H-SPEC-2 | **PENDING** — 等 A2 +「计划批准」 |
+| H-TEST | **BLOCKED** — 等 H-SPEC-2；再等人审用例 |
 | H-AC-1 / H-AC-2 / H-MERGE / H-ARCH | **BLOCKED** — 未到时机 |
 
 **代理硬停规则：**
 
-1. 未见 `计划批准` → **禁止** Task 0 之后的业务实现（adapters/speech/UI 行为变更）。  
-2. A8/A9/A10/A12 任一未 CLEAR → **禁止**索要 H-AC。  
-3. 未见 `发音完备度通过` → **禁止**推进 H-AC-2 / 合入话术。  
-4. 未见 `发音验收通过` → **禁止** A14 ship / 宣称产品可用。  
-5. 未见 `合入：…` → **禁止** merge/push 当完成。  
-6. 未见 `允许归档` → **禁止** OpenSpec archive。  
-7. 人审材料 **禁止**甩 §D / pytest 全文 / Playwright 日志；只给矩阵 §0 + 一行摘要 +（H-AC-2）怎么验步骤。
+1. 未见 `计划批准` → **禁止** Task 0b 之后的业务实现（adapters/speech/UI 行为变更）。  
+2. 未见 `发音用例通过` → **禁止**宣称 A9 完成、**禁止**索要 H-AC-1/2；自动化用例若已写，只能标 provisional，不得当验收证据。  
+3. A8/A9/A10/A12 任一未 CLEAR → **禁止**索要 H-AC。  
+4. 未见 `发音完备度通过` → **禁止**推进 H-AC-2 / 合入话术。  
+5. 未见 `发音验收通过` → **禁止** A14 ship / 宣称产品可用。  
+6. 未见 `合入：…` → **禁止** merge/push 当完成。  
+7. 未见 `允许归档` → **禁止** OpenSpec archive。  
+8. 人审材料 **禁止**甩 §D / pytest 全文 / Playwright 日志；H-TEST 只给用例表；H-AC 只给矩阵 §0 + 一行摘要 +（H-AC-2）怎么验步骤。
 
 ## Quality gates（代理门禁 + 人工卡点）
 
@@ -66,9 +72,10 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 | A1 | 本计划 | 代理 | 本文件 + OpenSpec `pronunciation-phoneme` |
 | A2 | plan eng-review | 代理 | 文末 `## GSTACK REVIEW REPORT` + ENG CLEARED |
 | **H-SPEC-2** | 人批计划 | **人** | 「计划批准」 |
-| A4–A7 | feat 实现 + TDD | 代理 | 枝 `feat/pronunciation-phoneme` |
+| **H-TEST** | 人审测试用例 | **人** | 「发音用例通过」（见用例交付件） |
+| A4–A7 | feat 实现 + TDD | 代理 | 枝 `feat/pronunciation-phoneme`；测映射已批 TC-ID |
 | A8 | 全枝 code review | 代理 | 书面 Verdict |
-| A9 | pytest + 起服 + Playwright | 代理 | 同回合证据；含方向性/P50（GPU 可另附） |
+| A9 | pytest + 起服 + Playwright | 代理 | 同回合证据；**且** H-TEST 已 CLEAR |
 | A10 | Playwright + 可选 `/qa` | 代理 | 系统测绿或书面债务 |
 | A12 | 最终 diff review | 代理 | CLEAR；若打回则改码重跑 A9/A10 |
 | **H-AC-1** | 完备度 | **人** | 「发音完备度通过」 |
@@ -111,6 +118,7 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 | `tests/fixtures/speech_good_cat.wav`, `speech_bad_cat.wav` | Directionality (generate in Task) |
 | `e2e/system.spec.ts` | S-SPEECH without Fake-default assumption |
 | `openspec/changes/pronunciation-phoneme/` | New change artifacts |
+| `docs/superpowers/qa/pronunciation-phoneme-test-cases.md` | **人审测试用例表**（H-TEST；双轴 + TC-ID） |
 | `docs/superpowers/qa/acceptance-pronunciation-phoneme-matrix.md` | Dual-axis |
 
 ---
@@ -123,7 +131,7 @@ H-SPEC-1 设计批准 ✓（2026-07-28「设计批准」）
 
 - [ ] **Step 1:** 写 OpenSpec proposal（含 H-SPEC/H-AC/H-MERGE/H-ARCH 停等规则摘要）  
 - [ ] **Step 2:** Commit `docs: open pronunciation-phoneme OpenSpec change`  
-- [ ] **Step 3:** ★ **停等 H-SPEC-2** — 向人出示：本计划路径 +「请回复：计划批准 / 打回：…」；**未见批准不得进入 Task 0b**
+- [ ] **Step 3:** ★ **停等 H-SPEC-2** — 向人出示：本计划路径 +「请回复：计划批准 / 打回：…」；**未见批准不得进入 Task 0b / Task 0c**
 
 ---
 
@@ -140,6 +148,34 @@ git checkout -b feat/pronunciation-phoneme
 ```
 
 - [ ] **Step 3:** Commit 空提交或 docs 注记 `chore: start feat/pronunciation-phoneme after H-SPEC-2`
+
+---
+
+### Task 0c: ★ 测试用例交付件 + H-TEST（人工审批点，**A9/H-AC 前置**）
+
+**Files:**
+- Create: `docs/superpowers/qa/pronunciation-phoneme-test-cases.md`
+
+**用例表最低列：** `TC-ID` | 轴(F/Q) | 场景 | 前置 | 步骤要点 | 期望 | 自动化映射（可后填 pytest/e2e 名）
+
+**必须覆盖的 TC（可增不可默删）：**
+
+| TC-ID | 要点 |
+|-------|------|
+| TC-F-01 | 真音频 → 200 + score + 音素向 feedback + `engine=local_whisper_align` |
+| TC-F-02 | 同词好读 score **>** 错读 |
+| TC-F-03 | 无音频 / 坏 word_id → 400 |
+| TC-F-04 | 引擎不可用 → 503 `speech_engine_unavailable`；背词仍可用 |
+| TC-F-05 | 超时 → 503 `speech_timeout` |
+| TC-F-06 | UI 文案非「启发式」；主路径不回归 |
+| TC-Q-REL-01 | Fake 默认关闭；`start.ps1` 不设 Fake=1 |
+| TC-Q-PERF-01 | 热路径 P50 ≤ 12s（GPU）；默认模型 large-v3 |
+
+- [ ] **Step 1:** 代理写齐用例表（人读；禁止附 pytest 源码当主材料）  
+- [ ] **Step 2:** Commit `docs: pronunciation-phoneme test cases for H-TEST`  
+- [ ] **Step 3:** ★ **停等** — 只发用例表路径 +「请回复：`发音用例通过` / `打回：TC-ID`」  
+- [ ] **Step 4:** 人回通过后，更新本计划状态表 H-TEST=CLEAR；打回则改用例再请审  
+- [ ] **硬停：** 未见 `发音用例通过` → 不得宣称 A9 完成、不得进入 Task 14 H-AC
 
 ---
 
@@ -512,17 +548,19 @@ test("S-SPEECH-503: mock evaluate 503 keeps study path", ...);
 
 ### Task 13: A8 → A9 → A10 → A12（代理；完成后才能问人）
 
+- [ ] **前置确认：** H-TEST 已 CLEAR（`发音用例通过`）  
 - [ ] A8 书面 Verdict（CRITICAL 必须清）  
-- [ ] A9 pytest + Playwright 同回合证据归档  
+- [ ] A9 pytest + Playwright 同回合证据归档；报告中列出 **TC-ID → 自动化** 映射  
 - [ ] A10 Playwright CLEAR（`/qa` 可记可选债务）  
 - [ ] A12 最终 diff CLEAR；若否 → 改码 → 重跑相关 A9/A10 → 再 A12  
-- [ ] **禁止**在本 Task 完成前发送「请验收通过」
+- [ ] **禁止**在本 Task 完成前发送「请验收通过」；**禁止**在 H-TEST 未过时把 A9 标完成
 
 ---
 
 ### Task 14: ★ H-AC-1 完备度（人工审批点）
 
-- [ ] 代理更新矩阵 §0 代理结论（PASS/GAP 列表）  
+- [ ] **前置：** H-TEST + A8–A12 CLEAR  
+- [ ] 代理更新矩阵 §0 代理结论（PASS/GAP 列表；引用已批 TC-ID）  
 - [ ] 代理只发矩阵 §0 + 一句「请回复：发音完备度通过 / 打回：F-/Q-/G-ID」  
 - [ ] ★ **停等** 人回 `发音完备度通过`  
 - [ ] 若打回：按 ID 改 → 重跑相关测 → 再请 H-AC-1（不得跳到 H-AC-2）
