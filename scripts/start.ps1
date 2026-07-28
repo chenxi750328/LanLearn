@@ -15,9 +15,19 @@ if (-not $env:ES_BIND) {
 if (-not $env:OLLAMA_HOST) {
     $env:OLLAMA_HOST = "http://127.0.0.1:11434"
 }
+if (-not $env:WHISPER_MODEL) {
+    $env:WHISPER_MODEL = "large-v3"
+}
+if (-not $env:SPEECH_TIMEOUT_SEC) {
+    $env:SPEECH_TIMEOUT_SEC = "30"
+}
+# 禁止默认开启 Fake。仅 CI/e2e 显式设置 ES_SPEECH_FAKE=1。
+# 人验收必须 Fake 关闭：Remove-Item Env:ES_SPEECH_FAKE -ErrorAction SilentlyContinue
 
 Write-Host "ES_DATA_DIR=$($env:ES_DATA_DIR)"
-Write-Host "Open: http://127.0.0.1:8000/ui/"
+Write-Host "WHISPER_MODEL=$($env:WHISPER_MODEL)  SPEECH_TIMEOUT_SEC=$($env:SPEECH_TIMEOUT_SEC)"
+Write-Host "ES_SPEECH_FAKE=$($env:ES_SPEECH_FAKE)  (空/0=本机 Whisper；勿用于人验收 Fake)"
+Write-Host "Open: http://127.0.0.1:8000/ui/  → 第 5 节「发音评测」"
 Write-Host "API docs: http://127.0.0.1:8000/docs"
 Write-Host ""
 

@@ -5,7 +5,7 @@
 - [x] 0a OpenSpec（本目录）
 - [x] ★ H-SPEC-2 `计划批准`（2026-07-28）
 - [x] 0b 建枝 `feat/pronunciation-phoneme`
-- [ ] 0c 用例交付件 → ★ H-TEST `发音用例通过`（表已起草）
+- [x] 0c 用例交付件 → ★ H-TEST `发音用例通过`（2026-07-28「用例通过」）
 - [ ] 1 PronunciationPort + Fake
 - [ ] 2 phonemes align/score
 - [ ] 3 audio decode ffmpeg

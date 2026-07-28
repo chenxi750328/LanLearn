@@ -32,7 +32,7 @@ export default defineConfig({
       ES_DATA_DIR: dataDir,
       ES_BIND: "127.0.0.1",
       ES_SPEECH_FAKE: "1",
-      SPEECH_TIMEOUT_SEC: "2",
+      SPEECH_TIMEOUT_SEC: "30",
     },
   },
 });

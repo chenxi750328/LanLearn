@@ -4,8 +4,7 @@
 **设计：** `docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`  
 **计划：** `docs/superpowers/plans/2026-07-28-pronunciation-phoneme.md`  
 **正交：** 轴 F = OR/FT/SR/AR；轴 Q = DFX。未承诺 DFX → **BLOCK 行**（算覆盖，禁止省略）。  
-**人审：** 回 `发音用例通过` 或 `打回：TC-ID` / `打回：分母-ID`  
-**人不读：** pytest / Playwright 源码。
+**人审：** **CLEAR** 2026-07-28（用户：「用例通过」）。实现期按本表映射自动化；H-AC 前勿改分母。
 
 ---
 

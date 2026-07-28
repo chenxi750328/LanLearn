@@ -9,6 +9,9 @@
     cardIndex: 0,
     examSession: null,
     importCandidates: [],
+    speechRecorder: null,
+    speechChunks: [],
+    speechBlob: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -47,6 +50,27 @@
     $("btn-start-study").disabled = false;
     $("btn-start-flashcard").disabled = false;
     $("btn-start-exam").disabled = false;
+    enableSpeechPanel();
+  }
+
+  async function enableSpeechPanel() {
+    try {
+      const words = await api("/lexicon/words");
+      const sel = $("speech-word-select");
+      sel.innerHTML = "";
+      words.slice(0, 50).forEach((w) => {
+        const opt = document.createElement("option");
+        opt.value = String(w.id);
+        opt.textContent = w.word;
+        sel.appendChild(opt);
+      });
+      sel.disabled = false;
+      $("btn-speech-record").disabled = false;
+      $("speech-audio-file").disabled = false;
+      $("btn-speech-evaluate").disabled = false;
+    } catch (e) {
+      showToast(e.message, true);
+    }
   }
 
   async function createPlan() {
@@ -104,24 +128,65 @@
       });
     }
     $("study-area").classList.remove("hidden");
-    $("btn-speech-evaluate").disabled = false;
+  }
+
+  async function startSpeechRecording() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("当前浏览器不支持录音，请改用上传音频", true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      state.speechChunks = [];
+      state.speechBlob = null;
+      const rec = new MediaRecorder(stream);
+      state.speechRecorder = rec;
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) state.speechChunks.push(ev.data);
+      };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        state.speechBlob = new Blob(state.speechChunks, { type: "audio/webm" });
+        const st = $("speech-record-status");
+        st.classList.remove("hidden");
+        st.textContent = `已录制 ${(state.speechBlob.size / 1024).toFixed(1)} KB，可点「提交发音评测」`;
+        $("btn-speech-record").disabled = false;
+        $("btn-speech-stop").disabled = true;
+      };
+      rec.start();
+      $("btn-speech-record").disabled = true;
+      $("btn-speech-stop").disabled = false;
+      const st = $("speech-record-status");
+      st.classList.remove("hidden");
+      st.textContent = "录音中…请朗读选中的单词";
+    } catch (e) {
+      showToast("无法打开麦克风：" + (e.message || e), true);
+    }
+  }
+
+  function stopSpeechRecording() {
+    if (state.speechRecorder && state.speechRecorder.state !== "inactive") {
+      state.speechRecorder.stop();
+    }
   }
 
   async function evaluateSpeech() {
-    const card = state.studySession?.cards?.[state.cardIndex];
-    if (!card) {
-      showToast("请先开始背词", true);
+    const wordId = $("speech-word-select").value;
+    if (!wordId) {
+      showToast("请先创建计划并选择单词", true);
       return;
     }
+    let blob = state.speechBlob;
     const input = $("speech-audio-file");
     const file = input.files?.[0];
-    if (!file) {
-      showToast("请选择音频文件", true);
+    if (file) blob = file;
+    if (!blob) {
+      showToast("请先录音或选择音频文件", true);
       return;
     }
     const form = new FormData();
-    form.append("word_id", String(card.word_id));
-    form.append("audio", file);
+    form.append("word_id", wordId);
+    form.append("audio", blob, file ? file.name : "recording.webm");
     try {
       const res = await fetch(API + "/speech/evaluate", { method: "POST", body: form });
       const body = await res.json().catch(() => ({}));
@@ -135,7 +200,8 @@
         return;
       }
       const pct = Math.round(100 * body.score);
-      box.textContent = `得分 ${pct}% · ${body.feedback}`;
+      const eng = body.engine ? ` · ${body.engine}` : "";
+      box.textContent = `得分 ${pct}%${eng} · ${body.feedback}`;
       box.classList.add("correct");
       box.classList.remove("wrong");
       showToast("发音评测完成");
@@ -374,6 +440,8 @@
   $("btn-import-upload").addEventListener("click", uploadImportFile);
   $("btn-import-image").addEventListener("click", uploadImportImage);
   $("btn-import-confirm").addEventListener("click", confirmImport);
+  $("btn-speech-record").addEventListener("click", startSpeechRecording);
+  $("btn-speech-stop").addEventListener("click", stopSpeechRecording);
   $("btn-speech-evaluate").addEventListener("click", evaluateSpeech);
 
   refreshProgress();

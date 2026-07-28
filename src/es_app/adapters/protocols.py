@@ -16,7 +16,13 @@ class VisionOcrPort(Protocol):
 class OllamaPort(Protocol):
     def health_check(self) -> bool: ...
 
-    def evaluate_pronunciation(self, word: str, audio_bytes: bytes) -> PronunciationScore: ...
+
+class PronunciationPort(Protocol):
+    def health_check(self) -> bool: ...
+
+    def evaluate(
+        self, word: str, phonetic: str | None, audio_bytes: bytes
+    ) -> PronunciationScore: ...
 
 
 class NoopVisionOcr:

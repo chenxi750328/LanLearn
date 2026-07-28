@@ -5,9 +5,9 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 from datetime import datetime, timezone
 
+from es_app.adapters.protocols import PronunciationPort
 from es_app.errors import AppError
 from es_app.lexicon.store import LexiconStore
-from es_app.adapters.protocols import OllamaPort
 from es_app.speech.models import PronunciationResult
 
 
@@ -16,13 +16,13 @@ class SpeechService:
         self,
         conn: sqlite3.Connection,
         lexicon: LexiconStore,
-        ollama: OllamaPort,
+        engine: PronunciationPort,
         *,
-        timeout_sec: float = 2.0,
+        timeout_sec: float = 30.0,
     ):
         self._conn = conn
         self._lexicon = lexicon
-        self._ollama = ollama
+        self._engine = engine
         self._timeout_sec = timeout_sec
 
     def evaluate(self, *, word_id: int, audio_bytes: bytes) -> PronunciationResult:
@@ -34,7 +34,7 @@ class SpeechService:
             )
         try:
             word = self._lexicon.get_by_id(word_id)
-        except Exception as exc:  # noqa: BLE001 — row missing → TypeError/AttributeError
+        except Exception as exc:  # noqa: BLE001
             raise AppError(
                 "invalid_speech_request",
                 f"词条不存在: {word_id}",
@@ -47,18 +47,19 @@ class SpeechService:
                 status_code=400,
             )
 
-        if not self._ollama.health_check():
+        if not self._engine.health_check():
             raise AppError(
-                "ollama_unavailable",
-                "发音评测不可用：Ollama 未就绪",
+                "speech_engine_unavailable",
+                "发音评测引擎不可用",
                 status_code=503,
             )
 
         try:
             with ThreadPoolExecutor(max_workers=1) as pool:
                 fut = pool.submit(
-                    self._ollama.evaluate_pronunciation,
+                    self._engine.evaluate,
                     word.word,
+                    getattr(word, "phonetic", None),
                     audio_bytes,
                 )
                 score = fut.result(timeout=self._timeout_sec)
@@ -72,7 +73,7 @@ class SpeechService:
             raise
         except Exception as exc:  # noqa: BLE001
             raise AppError(
-                "ollama_unavailable",
+                "speech_engine_unavailable",
                 "发音评测失败",
                 status_code=503,
                 details=str(exc),
@@ -83,6 +84,7 @@ class SpeechService:
             "score": score.score,
             "feedback": score.feedback,
             "model": score.model,
+            "engine": score.engine,
         }
         self._conn.execute(
             """
@@ -98,4 +100,6 @@ class SpeechService:
             score=score.score,
             feedback=score.feedback,
             model=score.model,
+            engine=score.engine,
+            details=score.details,
         )

@@ -15,17 +15,25 @@ class Settings(BaseSettings):
         default="http://127.0.0.1:11434",
         validation_alias="OLLAMA_HOST",
     )
-    ollama_speech_model: str = Field(
-        default="llama3.2",
-        validation_alias="OLLAMA_SPEECH_MODEL",
-    )
     speech_timeout_sec: float = Field(
-        default=2.0,
+        default=30.0,
         validation_alias="SPEECH_TIMEOUT_SEC",
     )
     speech_fake: bool = Field(
         default=False,
         validation_alias="ES_SPEECH_FAKE",
+    )
+    speech_engine: str = Field(
+        default="auto",
+        validation_alias="SPEECH_ENGINE",
+    )
+    whisper_model: str = Field(
+        default="large-v3",
+        validation_alias="WHISPER_MODEL",
+    )
+    speech_azure_speech_key: str | None = Field(
+        default=None,
+        validation_alias="SPEECH_AZURE_SPEECH_KEY",
     )
     bind_host: str = Field(default="127.0.0.1", validation_alias="ES_BIND")
 

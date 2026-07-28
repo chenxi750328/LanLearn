@@ -5,11 +5,14 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from es_app.adapters.cloud_pronunciation import CloudPronunciationEngine
+from es_app.adapters.composite_pronunciation import CompositePronunciationEngine
 from es_app.adapters.fake_ocr import FakeOcr
-from es_app.adapters.fake_ollama import FakeOllama
-from es_app.adapters.ollama_client import OllamaClient
+from es_app.adapters.fake_pronunciation import FakePronunciation
+from es_app.adapters.local_whisper_align import FasterWhisperAsr, LocalWhisperAlignEngine
+from es_app.adapters.protocols import PronunciationPort
 from es_app.adapters.tesseract_ocr import TesseractOcr, tesseract_available
-from es_app.config import get_settings
+from es_app.config import Settings, get_settings
 from es_app.db import get_connection, init_db
 from es_app.errors import register_exception_handlers
 from es_app.exam.router import get_exam_service
@@ -39,6 +42,25 @@ from es_app.study.service import StudyService
 STATIC_DIR = Path(__file__).resolve().parents[2] / "static"
 
 
+def build_pronunciation_engine(settings: Settings) -> PronunciationPort:
+    if settings.speech_fake:
+        return FakePronunciation(healthy=True)
+
+    asr = FasterWhisperAsr(model_size=settings.whisper_model, device="cuda")
+    local = LocalWhisperAlignEngine(
+        asr,
+        model_name=f"faster-whisper-{settings.whisper_model}",
+    )
+    cloud = CloudPronunciationEngine(api_key=settings.speech_azure_speech_key)
+    mode = (settings.speech_engine or "auto").lower()
+    if mode == "local":
+        return local
+    if mode == "cloud":
+        return cloud
+    # auto: local primary, cloud fallback
+    return CompositePronunciationEngine(local, cloud)
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     conn = get_connection(settings.data_dir)
@@ -54,18 +76,11 @@ def create_app() -> FastAPI:
     exam_service = ExamService(conn, lexicon_store, plan_service)
     progress_service = ProgressService(conn)
 
-    if settings.speech_fake:
-        ollama = FakeOllama(healthy=True)
-    else:
-        ollama = OllamaClient(
-            settings.ollama_host,
-            settings.ollama_speech_model,
-            timeout_sec=settings.speech_timeout_sec,
-        )
+    engine = build_pronunciation_engine(settings)
     speech_service = SpeechService(
         conn,
         lexicon_store,
-        ollama,
+        engine,
         timeout_sec=settings.speech_timeout_sec,
     )
 

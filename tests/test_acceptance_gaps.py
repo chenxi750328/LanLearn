@@ -46,7 +46,7 @@ def test_error_body_contract_on_speech_503(data_dir, monkeypatch):
     monkeypatch.setenv("ES_DATA_DIR", str(data_dir))
     monkeypatch.setenv("ES_SPEECH_FAKE", "1")
     get_settings.cache_clear()
-    from es_app.adapters.fake_ollama import FakeOllama
+    from es_app.adapters.fake_pronunciation import FakePronunciation
     from es_app.lexicon.store import LexiconStore
     from es_app.speech.router import get_speech_service
     from es_app.speech.service import SpeechService
@@ -58,7 +58,7 @@ def test_error_body_contract_on_speech_503(data_dir, monkeypatch):
             return SpeechService(
                 app.state.conn,
                 LexiconStore(app.state.conn),
-                FakeOllama(healthy=False),
+                FakePronunciation(healthy=False),
                 timeout_sec=2.0,
             )
 
@@ -72,5 +72,5 @@ def test_error_body_contract_on_speech_503(data_dir, monkeypatch):
         assert resp.status_code == 503
         body = resp.json()
         assert set(body.keys()) >= {"code", "message", "details"}
-        assert body["code"] == "ollama_unavailable"
+        assert body["code"] == "speech_engine_unavailable"
         assert isinstance(body["message"], str) and body["message"]

@@ -150,9 +150,10 @@ test("S-SPEECH: upload fixture audio and get score", async ({ page }) => {
   await page.goto("/ui/");
   await page.getByRole("button", { name: "创建托福计划" }).click();
   await expect(page.locator("#plan-info")).toBeVisible();
-  await page.getByRole("button", { name: "开始今日背词" }).click();
-  await expect(page.locator("#study-area")).toBeVisible();
-  await expect(page.locator("#speech-disclaimer")).toContainText("启发式");
+  await expect(page.locator("#speech-panel")).toBeVisible();
+  await expect(page.locator("#speech-disclaimer")).toContainText(/Whisper|音素/);
+  await expect(page.locator("#speech-disclaimer")).not.toContainText("启发式");
+  await expect(page.locator("#speech-word-select")).toBeEnabled({ timeout: 10_000 });
   const audio = path.resolve("tests/fixtures/speech_sample.webm");
   await page.locator("#speech-audio-file").setInputFiles(audio);
   await page.getByRole("button", { name: "提交发音评测" }).click();
@@ -176,14 +177,14 @@ test("S-SPEECH-503: mocked unavailable shows toast, study still works", async ({
   });
   await page.goto("/ui/");
   await page.getByRole("button", { name: "创建托福计划" }).click();
-  await page.getByRole("button", { name: "开始今日背词" }).click();
-  await expect(page.locator("#study-area")).toBeVisible();
+  await expect(page.locator("#speech-word-select")).toBeEnabled({ timeout: 10_000 });
   const audio = path.resolve("tests/fixtures/speech_sample.webm");
   await page.locator("#speech-audio-file").setInputFiles(audio);
   await page.getByRole("button", { name: "提交发音评测" }).click();
   await expect(page.locator("#toast")).toContainText(/不可用|评测/, {
     timeout: 10_000,
   });
-  await expect(page.locator("#study-word")).not.toBeEmpty();
+  await page.getByRole("button", { name: "开始今日背词" }).click();
+  await expect(page.locator("#study-area")).toBeVisible();
   await expect(page.getByRole("heading", { name: "托福学习" })).toBeVisible();
 });
