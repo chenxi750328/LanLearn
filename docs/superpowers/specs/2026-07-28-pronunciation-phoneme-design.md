@@ -1,7 +1,7 @@
 # 发音评测（音素质量）— 设计
 
 **日期：** 2026-07-28  
-**状态：** 设计待人审文件确认（对话 §1–§3 已同意 2026-07-28）  
+**状态：** **H-SPEC-1 设计已批准**（2026-07-28 人回「设计批准」；对话 §1–§3 此前已同意）  
 **Change 名（建议）：** `pronunciation-phoneme`  
 **依据：** `docs/superpowers/specs/2026-07-24-english-learning-design.md` §5.3；人审 H-AC 打回 `qa/2026-07-28-pronunciation-hac-reject.md`  
 **取代：** `docs/superpowers/specs/2026-07-27-pronunciation-design.md` 中「启发式 MVP / Q-PERF≤2s / Fake 可当验收」条款（该文件保留作废档说明，不再作为实现依据）

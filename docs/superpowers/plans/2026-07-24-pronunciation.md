@@ -1,18 +1,12 @@
 # 发音评测（pronunciation）— 后续计划入口
 
-**Goal:** 实现完整发音评测闭环：用户对某词录音 → `speech` 收音频 → WSL Ollama 评测 → 返回分数/纠错 → 写入 `progress`；Ollama 不可用时主路径（背词/模考）不受影响。详见设计文档 §5.3。
+**Goal:** 真听音 + 音素对齐评测闭环（本机 GPU Whisper large-v3 优先，云可选兜底）。  
 
-**依赖：** `feat/arch-foundation` + `feat/toefl-core`（及已合并的 ingest-ocr）已落地；复用现有 `POST /speech/evaluate` 路由、`OllamaPort` 协议、`ES_DATA_DIR` / `OLLAMA_HOST` 配置与 `ErrorBody` 503 降级约定。
+**现行设计（H-SPEC-1 已批）：** [`docs/superpowers/specs/2026-07-28-pronunciation-phoneme-design.md`](../specs/2026-07-28-pronunciation-phoneme-design.md)  
 
-**非目标：**
-- 替换或重复安装 Windows 原生 Ollama
-- Vision OCR 增强（归独立小变更或本计划可选附录）
-- 华为客户端 UI、云托管 API、多用户账号
-- 完整托福听说读写套题
+**现行实现计划：** [`docs/superpowers/plans/2026-07-28-pronunciation-phoneme.md`](./2026-07-28-pronunciation-phoneme.md)  
+**状态：** 待 A2 eng-review + **H-SPEC-2「计划批准」**（批准前不写业务码）。
 
-**设计（待批）：** [`docs/superpowers/specs/2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md) → **已批 2026-07-27**
+**已作废实现依据：** [`2026-07-27-pronunciation-design.md`](../specs/2026-07-27-pronunciation-design.md) + [`2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)（启发式 / ≤2s / Fake 可验收）。
 
-**实现计划：** [`docs/superpowers/plans/2026-07-27-pronunciation.md`](./2026-07-27-pronunciation.md)  
-**状态：** A2 ENG CLEARED；**待 H-SPEC-2「计划批准」**（批准前不验收、不合入）
-
-**下一步：** 人回「计划批准」→ 对已有 `feat/pronunciation` 补 A8→A14（计划为准回改）→ 再 H-AC。
+**非目标：** Windows 再装 Ollama；完整托福口语套题；华为 UI。
